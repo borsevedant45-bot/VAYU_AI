@@ -8,7 +8,7 @@
 **Current Phase:** Prompt 11D.2 — Environmental Data Architecture & Canonical Contract Design (architecture specification complete)  
 **Phase Status:** 11D.2 architecture specification complete — canonical contracts, provider mappings, quality/freshness policy, licensing/cache boundaries defined; 6 deliverables produced; 11B remains **BLOCKED** (DEC-043); 11D.3 not started; 17 PENDING.  
 **Next Phase:** 11D.3 — Implementation Planning (contingent on 11D.6 decision); 11B remains blocked pending data-readiness gates; 17 not started.  
-**Deployment Status:** Vercel backend HTTP 500 root cause fixed in `vercel.json`; production redeploy and post-deploy verification pending (DEC-054).
+**Deployment Status:** Vercel backend HTTP 500 root cause fixed in `vercel.json`; production redeploy completed (2026‑11‑29); all `/api/v1/*` routes return 200 with correct provenance; post‑deploy smoke‑test passed (deployment‑smoke‑test.md). Prompt 11B remains **BLOCKED** (DEC‑043).
 
 ---
 

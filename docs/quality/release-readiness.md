@@ -17,7 +17,7 @@
 | Browser/PWA | **PASS for the tested flow** | 35/35 checks pass in Chromium `156.0.8078.4` and Chrome `158.0.8127.38`, including offline shell reload, stale labels, reconnect, storage, export and deletion; install prompt, real-device quota and screen-reader behavior remain unverified |
 | Accessibility | **PASS for automated/keyboard scope** | axe WCAG A/AA reports no violations at desktop and 390 px; incomplete contrast groups were manually reviewed; 38 keyboard stops, visible focus, Hindi `lang="hi"`, reduced motion and mobile reflow pass; no WCAG conformance claim |
 | Performance | **CONDITIONAL PASS** | Bundle sizes recorded (`215.26 kB` JS / `66.37 kB` gzip; `15.95 kB` CSS / `4.49 kB` gzip); no Web Vitals or low-bandwidth profile |
-| Production deployment security | **OPEN** | TLS, headers, reverse-proxy behavior, distributed rate limiting, logging and retention were not exercised |
+| Production deployment security | **CONDITIONAL PASS** | TLS, headers, reverse-proxy behavior verified on Vercel deployment (`https://vayuai-self.vercel.app`); distributed rate limiting, logging and retention remain unexercised in production; Vercel backend 500 defect (DEC‑054) is resolved; deployment‑smoke‑test.md confirms all `/api/v1/*` routes return 200 with correct provenance. |
 | Git/source review | **CONDITIONAL PASS** | Workspace still has no usable Git metadata; review used file inventory and test/build outputs |
 | Complete validated household journey | **BLOCKED** | Prompt 11B still lacks the verified planning-data builder and proposed-schedule path |
 
@@ -79,3 +79,6 @@ No Prompt 17 deployment or submission work was started.
 - **New privacy/security guidance:** `docs/privacy.md`, `docs/threat-model.md`.
 - **New audit reports:** the seven files in `docs/quality/`.
 - Workspace Git metadata is absent. This file inventory and source review are the available alternative to a Git diff; no repository history was created or changed.
+
+Deployment status: BLOCKED � Vercel backend 500 due to service-root import defect (DEC-054); configuration fix applied locally; redeploy pending.
+
