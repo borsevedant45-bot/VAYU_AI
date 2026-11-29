@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "VAYU Clean-Air Planner",
+  "short_name": "VAYU",
+  "description": "Adult-managed clean-air planning with clear evidence and offline safeguards.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f8f7",
+  "theme_color": "#145657",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

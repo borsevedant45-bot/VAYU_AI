@@ -1,0 +1,36 @@
+{
+  "config_version": "1.0.0",
+  "temporal_resolution_minutes": 60,
+  "maximum_retrieval_age_minutes": 180,
+  "scoring_weights": {
+    "exposure_benefit": 0.55,
+    "practical_feasibility": 0.25,
+    "sustainability": 0.10,
+    "cost_suitability": 0.10
+  },
+  "scoring_rules": {
+    "exposure_benefit": "max(0, conservative low_percent / 100); no positive conservative benefit means ineligible",
+    "practical_feasibility": "adult-confirmed score from 0 to 1",
+    "sustainability": "avoided vehicle-km divided by explicit baseline vehicle-km, capped at 1; 0 when unsupported",
+    "cost_suitability": "max(0, 1 - incremental INR / explicit household budget); zero-cost is 1",
+    "confidence": "represented by the conservative low-percent benefit and fresh/valid data eligibility gates, not a preference weight",
+    "tie_breaking": "score descending, conservative benefit descending, feasibility descending, candidate_id ascending"
+  },
+  "supported_action_rules": {
+    "act_out_001": {
+      "category": "outdoor_exertion",
+      "minimum_aqi": 201,
+      "target_start_minute_min": 720,
+      "target_start_minute_max_exclusive": 900
+    },
+    "act_in_001": {
+      "category": "indoor",
+      "requires_no_indoor_source": true
+    },
+    "act_in_005": {
+      "category": "indoor",
+      "requires_purifier": true
+    }
+  },
+  "emission_factors": {}
+}

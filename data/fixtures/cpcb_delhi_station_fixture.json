@@ -1,0 +1,201 @@
+{
+  "_metadata": {
+    "fixture_description": "Official CPCB CAAQMS Station Observation Reference Fixture for Delhi Pilot",
+    "provenance_label": "Observed",
+    "provider": "Central Pollution Control Board (CPCB) / DPCC",
+    "source_dataset": "National Ambient Air Quality Monitoring Programme (CAAQMS)",
+    "publication_reference": "https://cpcb.nic.in/air-quality-data/ and https://airquality.cpcb.gov.in/",
+    "is_live": false,
+    "is_archived_fixture": true,
+    "schema_standard": "CPCB CAAQMS Hourly Station Reporting Protocol",
+    "created_at_utc": "2026-11-24T03:00:00Z"
+  },
+  "stations": [
+    {
+      "station_id": "site_0142",
+      "station_name": "Anand Vihar, Delhi - DPCC",
+      "locality": "Anand Vihar",
+      "zone": "East Delhi",
+      "coordinates": {
+        "latitude": 28.6508,
+        "longitude": 77.3153
+      },
+      "agency": "DPCC / CPCB",
+      "observation_timestamp_ist": "2026-11-23T16:00:00+05:30",
+      "metrics": {
+        "PM2.5": {
+          "value": 242.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 394,
+          "status": "Active"
+        },
+        "PM10": {
+          "value": 386.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 345,
+          "status": "Active"
+        },
+        "NO2": {
+          "value": 68.4,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 86,
+          "status": "Active"
+        },
+        "SO2": {
+          "value": 18.2,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 23,
+          "status": "Active"
+        },
+        "CO": {
+          "value": 2.1,
+          "unit": "mg/m³",
+          "averaging_period": "8h",
+          "sub_index": 105,
+          "status": "Active"
+        },
+        "O3": {
+          "value": 34.0,
+          "unit": "µg/m³",
+          "averaging_period": "8h",
+          "sub_index": 34,
+          "status": "Active"
+        }
+      },
+      "national_aqi": {
+        "aqi_value": 394,
+        "prominent_pollutant": "PM2.5",
+        "category": "Very Poor",
+        "valid_pollutants_count": 6
+      }
+    },
+    {
+      "station_id": "site_0145",
+      "station_name": "Mandir Marg, Delhi - CPCB",
+      "locality": "Connaught Place / Mandir Marg",
+      "zone": "Central Delhi",
+      "coordinates": {
+        "latitude": 28.6364,
+        "longitude": 77.2011
+      },
+      "agency": "CPCB",
+      "observation_timestamp_ist": "2026-11-23T16:00:00+05:30",
+      "metrics": {
+        "PM2.5": {
+          "value": 184.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 349,
+          "status": "Active"
+        },
+        "PM10": {
+          "value": 268.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 218,
+          "status": "Active"
+        },
+        "NO2": {
+          "value": 52.1,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 65,
+          "status": "Active"
+        },
+        "SO2": {
+          "value": 14.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 18,
+          "status": "Active"
+        },
+        "CO": {
+          "value": 1.6,
+          "unit": "mg/m³",
+          "averaging_period": "8h",
+          "sub_index": 80,
+          "status": "Active"
+        },
+        "O3": {
+          "value": 42.0,
+          "unit": "µg/m³",
+          "averaging_period": "8h",
+          "sub_index": 42,
+          "status": "Active"
+        }
+      },
+      "national_aqi": {
+        "aqi_value": 349,
+        "prominent_pollutant": "PM2.5",
+        "category": "Very Poor",
+        "valid_pollutants_count": 6
+      }
+    },
+    {
+      "station_id": "site_0148",
+      "station_name": "R K Puram, Delhi - DPCC",
+      "locality": "R K Puram",
+      "zone": "South Delhi",
+      "coordinates": {
+        "latitude": 28.5632,
+        "longitude": 77.1869
+      },
+      "agency": "DPCC / CPCB",
+      "observation_timestamp_ist": "2026-11-23T16:00:00+05:30",
+      "metrics": {
+        "PM2.5": {
+          "value": 196.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 358,
+          "status": "Active"
+        },
+        "PM10": {
+          "value": 294.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 244,
+          "status": "Active"
+        },
+        "NO2": {
+          "value": 58.0,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 73,
+          "status": "Active"
+        },
+        "SO2": {
+          "value": 16.5,
+          "unit": "µg/m³",
+          "averaging_period": "24h",
+          "sub_index": 21,
+          "status": "Active"
+        },
+        "CO": {
+          "value": 1.8,
+          "unit": "mg/m³",
+          "averaging_period": "8h",
+          "sub_index": 90,
+          "status": "Active"
+        },
+        "O3": {
+          "value": 28.0,
+          "unit": "µg/m³",
+          "averaging_period": "8h",
+          "sub_index": 28,
+          "status": "Active"
+        }
+      },
+      "national_aqi": {
+        "aqi_value": 358,
+        "prominent_pollutant": "PM2.5",
+        "category": "Very Poor",
+        "valid_pollutants_count": 6
+      }
+    }
+  ]
+}

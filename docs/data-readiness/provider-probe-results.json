@@ -1,0 +1,453 @@
+{
+  "schema": "vayu-provider-probe-results-v1",
+  "generated_at_utc": "2026-11-26T02:18:15.131491+00:00",
+  "notes": [
+    "Read-only, unauthenticated probes. No API keys or household data were sent.",
+    "A successful HTTP response does not by itself establish data suitability or station-level accuracy.",
+    "Model-derived Open-Meteo values are not monitoring-station observations."
+  ],
+  "results": [
+    {
+      "probe_id": "open_meteo_forecast_current",
+      "target": "Open-Meteo Air Quality forecast and current context",
+      "provider": "Open-Meteo / CAMS Global",
+      "requested_at_utc": "2026-11-26T02:18:10.193354+00:00",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.63&longitude=77.20&current=pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,ozone,sulphur_dioxide&hourly=pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,ozone,sulphur_dioxide&timezone=Asia%2FKolkata&forecast_days=2&past_days=1&domains=cams_global",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Modelled current; Forecast future",
+      "http_status": 200,
+      "latency_ms": 662,
+      "content_type": "application/json; charset=utf-8",
+      "final_url_host": "air-quality-api.open-meteo.com",
+      "response_bytes": 4605,
+      "hourly": {
+        "interval_count": 72,
+        "first": "2026-11-25T00:00",
+        "last": "2026-11-27T23:00",
+        "variables": [
+          "pm2_5",
+          "pm10",
+          "carbon_monoxide",
+          "nitrogen_dioxide",
+          "ozone",
+          "sulphur_dioxide"
+        ],
+        "units": {
+          "time": "iso8601",
+          "pm2_5": "\u03bcg/m\u00b3",
+          "pm10": "\u03bcg/m\u00b3",
+          "carbon_monoxide": "\u03bcg/m\u00b3",
+          "nitrogen_dioxide": "\u03bcg/m\u00b3",
+          "ozone": "\u03bcg/m\u00b3",
+          "sulphur_dioxide": "\u03bcg/m\u00b3"
+        },
+        "pm2_5": {
+          "present": true,
+          "non_null_count": 72,
+          "min": 44.6,
+          "max": 230.0
+        }
+      },
+      "current": {
+        "time": "2026-11-26T07:30",
+        "interval": 3600,
+        "pm2_5": 163.0,
+        "pm10": 164.8,
+        "carbon_monoxide": 1631.0,
+        "nitrogen_dioxide": 60.7,
+        "ozone": 7.0,
+        "sulphur_dioxide": 49.9
+      },
+      "current_units": {
+        "time": "iso8601",
+        "interval": "seconds",
+        "pm2_5": "\u03bcg/m\u00b3",
+        "pm10": "\u03bcg/m\u00b3",
+        "carbon_monoxide": "\u03bcg/m\u00b3",
+        "nitrogen_dioxide": "\u03bcg/m\u00b3",
+        "ozone": "\u03bcg/m\u00b3",
+        "sulphur_dioxide": "\u03bcg/m\u00b3"
+      },
+      "top_level_keys": [
+        "current",
+        "current_units",
+        "elevation",
+        "generationtime_ms",
+        "hourly",
+        "hourly_units",
+        "latitude",
+        "longitude",
+        "timezone",
+        "timezone_abbreviation",
+        "utc_offset_seconds"
+      ],
+      "body_preview": "{\"latitude\": 28.599998, \"longitude\": 77.20001, \"generationtime_ms\": 0.5723237991333008, \"utc_offset_seconds\": 19800, \"timezone\": \"Asia/Kolkata\", \"timezone_abbreviation\": \"GMT+5:30\", \"elevation\": 227.0, \"current_units\": {\"time\": \"iso8601\", \"interval\": \"seconds\", \"pm2_5\": \"\\u03bcg/m\\u00b3\", \"pm10\": \"\\u03bcg/m\\u00b3\", \"carbon_monoxide\": \"\\u03bcg/m\\u00b3\", \"nitrogen_dioxide\": \"\\u03bcg/m\\u00b3\", \"ozone\": \"\\u03bcg/m\\u00b3\", \"sulphur_dioxide\": \"\\u03bcg/m\\u00b3\"}, \"current\": {\"time\": \"2026-11-26T07:30\", \"interval\": 3600, \"pm2_5\": 163.0, \"pm10\": 164.8, \"carbon_monoxide\": 1631.0, \"nitrogen_dioxide\": 60.7, \"ozone\": 7.0, \"sulphur_dioxide\": 49.9}, \"hourly_units\": {\"time\": \"iso8601\", \"pm2_5\": \"\\u03bcg/m\\u00b3\", \"pm10\": \"\\u03bcg/m\\u00b3\", \"carbon_monoxide\": \"\\u03bcg/m\\u00b3\", \"nitrogen_dioxide\": \"\\u03bcg/m\\u00b3\", \"ozone\": \"\\u03bcg/m\\u00b3\", \"sulphur_dioxide\": \"\\u03bcg/m\\u00b3\"}, \"hourly\": {\"time\": [\"2026-11-25T00:00\", \"2026-11-25T01:00\", \"2026-11-25T02:00\", \"2026-11-25T03:00\", \"2026-11-25T04:00\", \"2026-11-25T05:00\", \"2026-11-25T06:00\", \"2026-11-25T07:00\", \"2026-11-25T08:00\", \"2026-11-25T09:00\", \"2026-11-25T10:00\", \"2026-11-25T11:00\", \"2026-11-25T12:00\", \"2026-11-25T13:00\", \"2026-11-25T14:00\", \"2026-11-25T15:00\", \"2026-11-25T16:00\", \"2026-11-25T17:00\", \"2026-11-25T18:00\", \"2026-11-25T19:00\", \"2026-11-25T20:00\", \"2026-11-25T21:00\", \"2026-11-25T22:00\", \"2026-11-25T23:00\", \"2026-11-26T00:00\", \"2026-11-26T01:00\", \"2026-11-26T02:00\", \"2026-11-26T03:00\", \"2026-11-26T04:00\", \"2026-11-26T05:00\", \"2026-11-26T06:00\", \"2026-11-26T07:00\", \"2026-11-26T08:00\", \"2026-11-26T09:00\", \"2026-11-26T10:00\", \"2026-11-26T11:00\", \"2026-11-26T12:00\", \"2026-11-26T13:00\", \"2026-11-26T14:00\", \"2026-11-26T15:00\", \"2026-11-26T16:00\", \"2026-11-26T17:00\", \"2026-11-26T18:00\", \"2026-11-26T19:00\", \"2026-11-26T20:00\", \"2026-11-26T21:00\", \"2026-11-26T22:00\", \"2026-11-26T23:00\", \"2026-11-27T00:00\", \"2026-11-27T01:00\", \"2026-11-27T02:00\", \"2026-11-27T03:00\", \"2026-11-27T04:00\", \"2026-11-27T05:00\", \"2026-11-27T06:00\", \"2026-11-27T07:00\", \"2026-11-27T08:00\", \"2026-11-27T09:00\", \"2026-11-27T10:00\", \"2026-11-27T11:00\", \"2026-11-27T12:00\", \"2026-11-27T13:00\", \"2026-11-27T14:00\", \"2026-11-27T15:00\", \"2026-11-27T16:00\", \"2026-11-27T17:00\", \"2026-11-27T18:00\", \"2026-11-27T19:00\", \"2026-11-27T20:00\", \"2026-11-27T21:00\", \"2026-11-27T22:00\", \"2026-11-27T23:00\"], \"pm2_5\": [103.6, 103.1, 104.1, 105.5, 107.1, 107.1, 115.9, 139.2, 159.7, 132.2, 112.7, 101.0, 84.1, 69.2, 62.6, 60.1, 69.8, 105.5, 124.8, 137.4, 145.8, 150.9, 15...[truncated]"
+    },
+    {
+      "probe_id": "open_meteo_spatial_grid",
+      "target": "Open-Meteo five-locality CAMS grid comparison",
+      "provider": "Open-Meteo / CAMS Global",
+      "requested_at_utc": "2026-11-26T02:18:10.855338+00:00",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.63,28.65,28.56,28.67,28.73&longitude=77.20,77.31,77.18,77.12,77.17&hourly=pm2_5&timezone=Asia%2FKolkata&forecast_days=1&domains=cams_global",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Modelled",
+      "http_status": 200,
+      "latency_ms": 622,
+      "content_type": "application/json; charset=utf-8",
+      "final_url_host": "air-quality-api.open-meteo.com",
+      "response_bytes": 4387,
+      "result_count": 5,
+      "results_preview": [
+        {
+          "latitude": 28.599998,
+          "longitude": 77.20001,
+          "generationtime_ms": 0.036597251892089844,
+          "utc_offset_seconds": 19800,
+          "timezone": "Asia/Kolkata",
+          "timezone_abbreviation": "GMT+5:30",
+          "elevation": 227.0,
+          "hourly_units": {
+            "time": "iso8601",
+            "pm2_5": "\u03bcg/m\u00b3"
+          },
+          "hourly": {
+            "time": [
+              "2026-11-26T00:00",
+              "2026-11-26T01:00",
+              "2026-11-26T02:00",
+              "2026-11-26T03:00",
+              "2026-11-26T04:00",
+              "2026-11-26T05:00",
+              "2026-11-26T06:00",
+              "2026-11-26T07:00",
+              "2026-11-26T08:00",
+              "2026-11-26T09:00",
+              "2026-11-26T10:00",
+              "2026-11-26T11:00",
+              "2026-11-26T12:00",
+              "2026-11-26T13:00",
+              "2026-11-26T14:00",
+              "2026-11-26T15:00",
+              "2026-11-26T16:00",
+              "2026-11-26T17:00",
+              "2026-11-26T18:00",
+              "2026-11-26T19:00",
+              "2026-11-26T20:00",
+              "2026-11-26T21:00",
+              "2026-11-26T22:00",
+              "2026-11-26T23:00"
+            ],
+            "pm2_5": [
+              156.0,
+              153.2,
+              151.8,
+              150.9,
+              150.4,
+              149.5,
+              151.8,
+              163.0,
+              154.1,
+              127.1,
+              99.9,
+              76.6,
+              56.1,
+              48.0,
+              45.8,
+              44.6,
+              55.3,
+              77.8,
+              102.4,
+              121.5,
+              136.9,
+              147.6,
+              155.5,
+              156.5
+            ]
+          }
+        },
+        {
+          "latitude": 28.700005,
+          "longitude": 77.30002,
+          "generationtime_ms": 0.01728534698486328,
+          "utc_offset_seconds": 19800,
+          "timezone": "Asia/Kolkata",
+          "timezone_abbreviation": "GMT+5:30",
+          "elevation": 205.0,
+          "location_id": 1,
+          "hourly_units": {
+            "time": "iso8601",
+            "pm2_5": "\u03bcg/m\u00b3"
+          },
+          "hourly": {
+            "time": [
+              "2026-11-26T00:00",
+              "2026-11-26T01:00",
+              "2026-11-26T02:00",
+              "2026-11-26T03:00",
+              "2026-11-26T04:00",
+              "2026-11-26T05:00",
+              "2026-11-26T06:00",
+              "2026-11-26T07:00",
+              "2026-11-26T08:00",
+              "2026-11-26T09:00",
+              "2026-11-26T10:00",
+              "2026-11-26T11:00",
+              "2026-11-26T12:00",
+              "2026-11-26T13:00",
+              "2026-11-26T14:00",
+              "2026-11-26T15:00",
+              "2026-11-26T16:00",
+              "2026-11-26T17:00",
+              "2026-11-26T18:00",
+              "2026-11-26T19:00",
+              "2026-11-26T20:00",
+              "2026-11-26T21:00",
+              "2026-11-26T22:00",
+              "2026-11-26T23:00"
+            ],
+            "pm2_5": [
+              156.0,
+              153.2,
+              151.8,
+              150.9,
+              150.4,
+              149.5,
+              151.8,
+              163.0,
+              154.1,
+              127.1,
+              99.9,
+              76.6,
+              56.1,
+              48.0,
+              45.8,
+              44.6,
+              55.3,
+              77.8,
+              102.4,
+              121.5,
+              136.9,
+              147.6,
+              155.5,
+              156.5
+            ]
+          }
+        }
+      ],
+      "body_preview": "[{\"latitude\": 28.599998, \"longitude\": 77.20001, \"generationtime_ms\": 0.036597251892089844, \"utc_offset_seconds\": 19800, \"timezone\": \"Asia/Kolkata\", \"timezone_abbreviation\": \"GMT+5:30\", \"elevation\": 227.0, \"hourly_units\": {\"time\": \"iso8601\", \"pm2_5\": \"\\u03bcg/m\\u00b3\"}, \"hourly\": {\"time\": [\"2026-11-26T00:00\", \"2026-11-26T01:00\", \"2026-11-26T02:00\", \"2026-11-26T03:00\", \"2026-11-26T04:00\", \"2026-11-26T05:00\", \"2026-11-26T06:00\", \"2026-11-26T07:00\", \"2026-11-26T08:00\", \"2026-11-26T09:00\", \"2026-11-26T10:00\", \"2026-11-26T11:00\", \"2026-11-26T12:00\", \"2026-11-26T13:00\", \"2026-11-26T14:00\", \"2026-11-26T15:00\", \"2026-11-26T16:00\", \"2026-11-26T17:00\", \"2026-11-26T18:00\", \"2026-11-26T19:00\", \"2026-11-26T20:00\", \"2026-11-26T21:00\", \"2026-11-26T22:00\", \"2026-11-26T23:00\"], \"pm2_5\": [156.0, 153.2, 151.8, 150.9, 150.4, 149.5, 151.8, 163.0, 154.1, 127.1, 99.9, 76.6, 56.1, 48.0, 45.8, 44.6, 55.3, 77.8, 102.4, 121.5, 136.9, 147.6, 155.5, 156.5]}}, {\"latitude\": 28.700005, \"longitude\": 77.30002, \"generationtime_ms\": 0.01728534698486328, \"utc_offset_seconds\": 19800, \"timezone\": \"Asia/Kolkata\", \"timezone_abbreviation\": \"GMT+5:30\", \"elevation\": 205.0, \"location_id\": 1, \"hourly_units\": {\"time\": \"iso8601\", \"pm2_5\": \"\\u03bcg/m\\u00b3\"}, \"hourly\": {\"time\": [\"2026-11-26T00:00\", \"2026-11-26T01:00\", \"2026-11-26T02:00\", \"2026-11-26T03:00\", \"2026-11-26T04:00\", \"2026-11-26T05:00\", \"2026-11-26T06:00\", \"2026-11-26T07:00\", \"2026-11-26T08:00\", \"2026-11-26T09:00\", \"2026-11-26T10:00\", \"2026-11-26T11:00\", \"2026-11-26T12:00\", \"2026-11-26T13:00\", \"2026-11-26T14:00\", \"2026-11-26T15:00\", \"2026-11-26T16:00\", \"2026-11-26T17:00\", \"2026-11-26T18:00\", \"2026-11-26T19:00\", \"2026-11-26T20:00\", \"2026-11-26T21:00\", \"2026-11-26T22:00\", \"2026-11-26T23:00\"], \"pm2_5\": [156.0, 153.2, 151.8, 150.9, 150.4, 149.5, 151.8, 163.0, 154.1, 127.1, 99.9, 76.6, 56.1, 48.0, 45.8, 44.6, 55.3, 77.8, 102.4, 121.5, 136.9, 147.6, 155.5, 156.5]}}, {\"latitude\": 28.599998, \"longitude\": 77.20001, \"generationtime_ms\": 0.01621246337890625, \"utc_offset_seconds\": 19800, \"timezone\": \"Asia/Kolkata\", \"timezone_abbreviation\": \"GMT+5:30\", \"elevation\": 233.0, \"location_id\": 2, \"hourly_units\": {\"time\": \"iso8601\", \"pm2_5\": \"\\u03bcg/m\\u00b3\"}, \"hourly\": {\"time\": [\"2026-11-26T00:00\", \"2026-11-26T01:00\", \"2026-11-26T02:00\", \"2026-11-26T03:00\", \"2026-11-26T04:00\", \"2026-11-26T05:00\", \"2026-11-26T06:00\", \"2026-11-26T07:00\", \"2026-11-26T08:00\", \"2026-11-26T09:00\", \"2026-11-26T10:00\", \"2026-11-26T11:00\", \"2026-11-26T12:00\", \"2026-11-26T13:00\", \"2026-11-2...[truncated]"
+    },
+    {
+      "probe_id": "open_meteo_historical",
+      "target": "Open-Meteo historical PM2.5 and PM10 availability",
+      "provider": "Open-Meteo / CAMS Global",
+      "requested_at_utc": "2026-11-26T02:18:11.477710+00:00",
+      "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.63&longitude=77.20&hourly=pm2_5,pm10&timezone=Asia%2FKolkata&start_date=2026-11-01&end_date=2026-11-24&domains=cams_global",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Historical model/reanalysis, not station observation",
+      "http_status": 200,
+      "latency_ms": 602,
+      "content_type": "application/json; charset=utf-8",
+      "final_url_host": "air-quality-api.open-meteo.com",
+      "response_bytes": 17725,
+      "hourly": {
+        "interval_count": 576,
+        "first": "2026-11-01T00:00",
+        "last": "2026-11-24T23:00",
+        "variables": [
+          "pm2_5",
+          "pm10"
+        ],
+        "units": {
+          "time": "iso8601",
+          "pm2_5": "\u03bcg/m\u00b3",
+          "pm10": "\u03bcg/m\u00b3"
+        },
+        "pm2_5": {
+          "present": true,
+          "non_null_count": 576,
+          "min": 26.4,
+          "max": 282.2
+        }
+      },
+      "top_level_keys": [
+        "elevation",
+        "generationtime_ms",
+        "hourly",
+        "hourly_units",
+        "latitude",
+        "longitude",
+        "timezone",
+        "timezone_abbreviation",
+        "utc_offset_seconds"
+      ],
+      "body_preview": "{\"latitude\": 28.599998, \"longitude\": 77.20001, \"generationtime_ms\": 0.2607107162475586, \"utc_offset_seconds\": 19800, \"timezone\": \"Asia/Kolkata\", \"timezone_abbreviation\": \"GMT+5:30\", \"elevation\": 227.0, \"hourly_units\": {\"time\": \"iso8601\", \"pm2_5\": \"\\u03bcg/m\\u00b3\", \"pm10\": \"\\u03bcg/m\\u00b3\"}, \"hourly\": {\"time\": [\"2026-11-01T00:00\", \"2026-11-01T01:00\", \"2026-11-01T02:00\", \"2026-11-01T03:00\", \"2026-11-01T04:00\", \"2026-11-01T05:00\", \"2026-11-01T06:00\", \"2026-11-01T07:00\", \"2026-11-01T08:00\", \"2026-11-01T09:00\", \"2026-11-01T10:00\", \"2026-11-01T11:00\", \"2026-11-01T12:00\", \"2026-11-01T13:00\", \"2026-11-01T14:00\", \"2026-11-01T15:00\", \"2026-11-01T16:00\", \"2026-11-01T17:00\", \"2026-11-01T18:00\", \"2026-11-01T19:00\", \"2026-11-01T20:00\", \"2026-11-01T21:00\", \"2026-11-01T22:00\", \"2026-11-01T23:00\", \"2026-11-02T00:00\", \"2026-11-02T01:00\", \"2026-11-02T02:00\", \"2026-11-02T03:00\", \"2026-11-02T04:00\", \"2026-11-02T05:00\", \"2026-11-02T06:00\", \"2026-11-02T07:00\", \"2026-11-02T08:00\", \"2026-11-02T09:00\", \"2026-11-02T10:00\", \"2026-11-02T11:00\", \"2026-11-02T12:00\", \"2026-11-02T13:00\", \"2026-11-02T14:00\", \"2026-11-02T15:00\", \"2026-11-02T16:00\", \"2026-11-02T17:00\", \"2026-11-02T18:00\", \"2026-11-02T19:00\", \"2026-11-02T20:00\", \"2026-11-02T21:00\", \"2026-11-02T22:00\", \"2026-11-02T23:00\", \"2026-11-03T00:00\", \"2026-11-03T01:00\", \"2026-11-03T02:00\", \"2026-11-03T03:00\", \"2026-11-03T04:00\", \"2026-11-03T05:00\", \"2026-11-03T06:00\", \"2026-11-03T07:00\", \"2026-11-03T08:00\", \"2026-11-03T09:00\", \"2026-11-03T10:00\", \"2026-11-03T11:00\", \"2026-11-03T12:00\", \"2026-11-03T13:00\", \"2026-11-03T14:00\", \"2026-11-03T15:00\", \"2026-11-03T16:00\", \"2026-11-03T17:00\", \"2026-11-03T18:00\", \"2026-11-03T19:00\", \"2026-11-03T20:00\", \"2026-11-03T21:00\", \"2026-11-03T22:00\", \"2026-11-03T23:00\", \"2026-11-04T00:00\", \"2026-11-04T01:00\", \"2026-11-04T02:00\", \"2026-11-04T03:00\", \"2026-11-04T04:00\", \"2026-11-04T05:00\", \"2026-11-04T06:00\", \"2026-11-04T07:00\", \"2026-11-04T08:00\", \"2026-11-04T09:00\", \"2026-11-04T10:00\", \"2026-11-04T11:00\", \"2026-11-04T12:00\", \"2026-11-04T13:00\", \"2026-11-04T14:00\", \"2026-11-04T15:00\", \"2026-11-04T16:00\", \"2026-11-04T17:00\", \"2026-11-04T18:00\", \"2026-11-04T19:00\", \"2026-11-04T20:00\", \"2026-11-04T21:00\", \"2026-11-04T22:00\", \"2026-11-04T23:00\", \"2026-11-05T00:00\", \"2026-11-05T01:00\", \"2026-11-05T02:00\", \"2026-11-05T03:00\", \"2026-11-05T04:00\", \"2026-11-05T05:00\", \"2026-11-05T06:00\", \"2026-11-05T07:00\", \"2026-11-05T08:00\", \"2026-11-05T09:00\", \"2026-11-05T10:00\", \"2026-11-05T11:00\", \"2026-11-05T12:00\", \"2026-...[truncated]"
+    },
+    {
+      "probe_id": "data_gov_in_no_key",
+      "target": "data.gov.in CPCB CAAQMS resource without API key",
+      "provider": "data.gov.in / CPCB",
+      "requested_at_utc": "2026-11-26T02:18:12.081437+00:00",
+      "url": "https://api.data.gov.in/resource/3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69?format=json&limit=5",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Observed station data if authenticated",
+      "http_status": 400,
+      "latency_ms": 318,
+      "content_type": "application/json",
+      "final_url_host": "api.data.gov.in",
+      "response_bytes": 46,
+      "error_payload": "Authorization field missing",
+      "top_level_keys": [
+        "error"
+      ],
+      "body_preview": {
+        "error": "Authorization field missing"
+      }
+    },
+    {
+      "probe_id": "openaq_v3_no_key",
+      "target": "OpenAQ v3 locations without X-API-Key",
+      "provider": "OpenAQ",
+      "requested_at_utc": "2026-11-26T02:18:12.398498+00:00",
+      "url": "https://api.openaq.org/v3/locations?bbox=76.84,28.40,77.35,28.88&limit=5",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Station observation if authenticated and mapped",
+      "http_status": 401,
+      "latency_ms": 485,
+      "content_type": "application/json",
+      "final_url_host": "api.openaq.org",
+      "response_bytes": 86,
+      "top_level_keys": [
+        "message"
+      ],
+      "body_preview": {
+        "message": "Unauthorized. A valid API key must be provided in the X-API-Key header."
+      }
+    },
+    {
+      "probe_id": "openaq_v2_legacy",
+      "target": "OpenAQ v2 legacy endpoint",
+      "provider": "OpenAQ",
+      "requested_at_utc": "2026-11-26T02:18:12.883833+00:00",
+      "url": "https://api.openaq.org/v2/locations?city=Delhi&limit=5",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Retired",
+      "http_status": 410,
+      "latency_ms": 79,
+      "content_type": "application/json",
+      "final_url_host": "api.openaq.org",
+      "response_bytes": 134,
+      "top_level_keys": [
+        "message"
+      ],
+      "body_preview": {
+        "message": "Gone. Version 1 and Version 2 API endpoints are retired and no longer available. Please migrate to Version 3 endpoints."
+      }
+    },
+    {
+      "probe_id": "cpcb_ccr_portal",
+      "target": "CPCB CCR public AQI portal",
+      "provider": "CPCB",
+      "requested_at_utc": "2026-11-26T02:18:12.963684+00:00",
+      "url": "https://airquality.cpcb.gov.in/AQI_India/",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Observed station data behind portal/session",
+      "http_status": 200,
+      "latency_ms": 226,
+      "content_type": "text/html",
+      "final_url_host": "airquality.cpcb.gov.in",
+      "response_bytes": 93509,
+      "html": {
+        "title_present": true,
+        "grap_mentions": 0,
+        "aqi_mentions": 3,
+        "link_fragments": []
+      },
+      "body_preview": "<!doctype html>\r <html lang=\"en\" data-beasties-container>\r \r <head>\r   <meta charset=\"utf-8\">\r   <!-- <title>Central Control Room | Air Quality</title> -->\r   <title>Air Quality Portal | Central Pollution Control Board (CPCB)</title>\r   <base href=\"/ccr/\">\r   <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r \r   <!-- SEO META TAGS -->\r   <meta name=\"description\" content=\"Access air quality information across India, including Air Quality Index (AQI), air pollution levels, monitoring stations and ambient air quality data from the Central Pollution Control Board (CPCB).\">\r \r  "
+    },
+    {
+      "probe_id": "cpcb_internal_query",
+      "target": "CPCB CCR internal query path (GET only)",
+      "provider": "CPCB / MapmyIndia",
+      "requested_at_utc": "2026-11-26T02:18:13.193837+00:00",
+      "url": "https://airquality.cpcb.gov.in/projectworkflow/client/custom/query/",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Session-gated internal API",
+      "http_status": 401,
+      "latency_ms": 203,
+      "content_type": "application/json;charset=UTF-8",
+      "final_url_host": "airquality.cpcb.gov.in",
+      "response_bytes": 65,
+      "top_level_keys": [
+        "data",
+        "message",
+        "status"
+      ],
+      "body_preview": {
+        "status": 401,
+        "message": "Unauthorized client error.",
+        "data": null
+      }
+    },
+    {
+      "probe_id": "caqm_home",
+      "target": "CAQM official portal",
+      "provider": "CAQM",
+      "requested_at_utc": "2026-11-26T02:18:13.396735+00:00",
+      "url": "https://caqm.nic.in/",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Official policy/order documents",
+      "http_status": 200,
+      "latency_ms": 717,
+      "content_type": "text/html",
+      "final_url_host": "caqm.nic.in",
+      "response_bytes": 30152,
+      "html": {
+        "title_present": true,
+        "grap_mentions": 1,
+        "aqi_mentions": 0,
+        "link_fragments": []
+      },
+      "body_preview": "<!doctype html>\r <html lang=\"en\" data-beasties-container>\r <head>\r   <meta charset=\"utf-8\">\r   <title translate=\"no\">CAQM</title>\r   <base href=\"/\">\r   <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\r   <meta name=\"description\" content=\"Official website of CAQM with updates, advisories, GRAP orders, policies, and resources for air quality management in NCR and adjoining areas.\">\r   <meta name=\"robots\" content=\"index,follow\">\r   <meta name=\"google-site-verification\" content=\"8Ns1X7eQruY4U89xLp5E-6ZUFZtgIXoicfuDNoWMB1Y\">\r   <link rel=\"canonical\" href=\"https://caqm.nic.in/lan"
+    },
+    {
+      "probe_id": "dpcc_home",
+      "target": "DPCC official portal",
+      "provider": "DPCC",
+      "requested_at_utc": "2026-11-26T02:18:14.118405+00:00",
+      "url": "https://dpcc.delhi.gov.in/",
+      "http_method": "GET",
+      "credentials_sent": false,
+      "provenance_expected": "Official Delhi policy notices",
+      "http_status": 200,
+      "latency_ms": 1008,
+      "content_type": "text/html; charset=UTF-8",
+      "final_url_host": "dpcc.delhi.gov.in",
+      "response_bytes": 90351,
+      "html": {
+        "title_present": true,
+        "grap_mentions": 2,
+        "aqi_mentions": 2,
+        "link_fragments": [
+          "                              <li class=\"dropdown-item level-2\">           <a href=\"/sites/default/files/2026-01/yamuna-graph-bod-2003-23.pdf\">BOD Graph</a>                   </li>                             </ul>                          </li>               ",
+          "   <li class=\"dropdown-item level-2\">           <a href=\"/sites/default/files/2026-01/yamuna-graph-bod-2003-23.pdf\">BOD Graph</a>                   </li>                             </ul>                          </li>                                          ",
+          " level-2\">           <a href=\"/sites/default/files/2026-01/national_ambient_air_quality_standards.pdf\">National Ambient Air Quality Standards</a>                   </li>                                                    <li class=\"dropdown-item level-2\">     ",
+          "4.13/Public/site.aspx\">View</a>   </li>           <li><div class=\"notification-view\"> <div class=\"tab-title\"> Real Time Air Quality Data </div> </div>  <a class=\"tab-view\" title=\"Real Time Air Quality Data\" target=\"_blank\" href=\"http://www.dpccairdata.com/dpcc",
+          "ification-view\"> <div class=\"tab-title\"> Real Time Air Quality Data </div> </div>  <a class=\"tab-view\" title=\"Real Time Air Quality Data\" target=\"_blank\" href=\"http://www.dpccairdata.com/dpccairdata/display/AallStationView5MinData.php?stNa\u2026\">View</a>   </li>  ",
+          "li>                                                     <li class=\"dropdown-item level-1\">           <a href=\"/dpcc/ngt-orders\" data-drupal-link-system-path=\"node/12066\">NGT Orders</a>                   </li>                                                    ",
+          "  <li class=\"dropdown-item level-1\">           <a href=\"/dpcc/ngt-orders\" data-drupal-link-system-path=\"node/12066\">NGT Orders</a>                   </li>                                                     <li class=\"dropdown level-1\">           \t        <a h",
+          "   </li>                                                    <li class=\"dropdown-item level-2\">           <a href=\"/dpcc/orders-hlc\" data-drupal-link-system-path=\"node/12067\">Orders of HLC</a>                   </li>                                             "
+        ]
+      },
+      "body_preview": "<!DOCTYPE html> <html lang=\"en\" dir=\"ltr\">   <head>     <meta charset=\"utf-8\" /> <link rel=\"canonical\" href=\"https://dpcc.delhi.gov.in/\" /> <link rel=\"shortlink\" href=\"https://dpcc.delhi.gov.in/\" /> <meta name=\"MobileOptimized\" content=\"width\" /> <meta name=\"HandheldFriendly\" content=\"true\" /> <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\" /> <link rel=\"icon\" href=\"/sites/default/files/favicon_2.png\" type=\"image/png\" />      <title>Home | Delhi Pollution Control Committee</title>     <link rel=\"stylesheet\" media=\"all\" href=\"/themes/contrib/stable/css/system/components/al"
+    }
+  ]
+}

@@ -1,0 +1,158 @@
+{
+  "schema": "vayu-open-meteo-spatial-grid-v1",
+  "requested_at_utc": "2026-11-27T03:07:53.896849+00:00",
+  "generated_at_utc": "2026-11-27T03:07:55.062802+00:00",
+  "url": "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=28.63,28.65,28.56,28.67,28.73&longitude=77.2,77.31,77.18,77.12,77.17&hourly=pm2_5&timezone=Asia%2FKolkata&forecast_days=1&domains=cams_global",
+  "final_url_host": "air-quality-api.open-meteo.com",
+  "http_status": 200,
+  "latency_ms": 1166,
+  "credentials_sent": false,
+  "provider": "Open-Meteo / CAMS Global",
+  "provenance": "Modelled",
+  "requested_locality_count": 5,
+  "unique_series_count": 2,
+  "unique_series": [
+    {
+      "fingerprint": "9d1d1e91a131deed",
+      "locality_ids": [
+        "central_delhi",
+        "east_delhi",
+        "west_delhi",
+        "north_delhi"
+      ]
+    },
+    {
+      "fingerprint": "b227730344005487",
+      "locality_ids": [
+        "south_delhi"
+      ]
+    }
+  ],
+  "localities": [
+    {
+      "locality_id": "central_delhi",
+      "requested_latitude": 28.63,
+      "requested_longitude": 77.2,
+      "response_latitude": 28.599998,
+      "response_longitude": 77.20001,
+      "location_id": null,
+      "elevation_m": 227.0,
+      "interval_count": 24,
+      "first_interval": "2026-11-27T00:00",
+      "last_interval": "2026-11-27T23:00",
+      "pm2_5_non_null_count": 24,
+      "pm2_5_min": 62.9,
+      "pm2_5_max": 255.2,
+      "pm2_5_sample": [
+        160.2,
+        159.7,
+        161.1,
+        162.5,
+        163.9,
+        166.2
+      ],
+      "series_fingerprint": "9d1d1e91a131deed"
+    },
+    {
+      "locality_id": "east_delhi",
+      "requested_latitude": 28.65,
+      "requested_longitude": 77.31,
+      "response_latitude": 28.700005,
+      "response_longitude": 77.30002,
+      "location_id": 1,
+      "elevation_m": 205.0,
+      "interval_count": 24,
+      "first_interval": "2026-11-27T00:00",
+      "last_interval": "2026-11-27T23:00",
+      "pm2_5_non_null_count": 24,
+      "pm2_5_min": 62.9,
+      "pm2_5_max": 255.2,
+      "pm2_5_sample": [
+        160.2,
+        159.7,
+        161.1,
+        162.5,
+        163.9,
+        166.2
+      ],
+      "series_fingerprint": "9d1d1e91a131deed"
+    },
+    {
+      "locality_id": "south_delhi",
+      "requested_latitude": 28.56,
+      "requested_longitude": 77.18,
+      "response_latitude": 28.599998,
+      "response_longitude": 77.20001,
+      "location_id": 2,
+      "elevation_m": 233.0,
+      "interval_count": 24,
+      "first_interval": "2026-11-27T00:00",
+      "last_interval": "2026-11-27T23:00",
+      "pm2_5_non_null_count": 24,
+      "pm2_5_min": 57.7,
+      "pm2_5_max": 268.2,
+      "pm2_5_sample": [
+        164.8,
+        163.9,
+        163.9,
+        163.4,
+        162.1,
+        161.6
+      ],
+      "series_fingerprint": "b227730344005487"
+    },
+    {
+      "locality_id": "west_delhi",
+      "requested_latitude": 28.67,
+      "requested_longitude": 77.12,
+      "response_latitude": 28.700005,
+      "response_longitude": 77.100006,
+      "location_id": 3,
+      "elevation_m": 217.0,
+      "interval_count": 24,
+      "first_interval": "2026-11-27T00:00",
+      "last_interval": "2026-11-27T23:00",
+      "pm2_5_non_null_count": 24,
+      "pm2_5_min": 62.9,
+      "pm2_5_max": 255.2,
+      "pm2_5_sample": [
+        160.2,
+        159.7,
+        161.1,
+        162.5,
+        163.9,
+        166.2
+      ],
+      "series_fingerprint": "9d1d1e91a131deed"
+    },
+    {
+      "locality_id": "north_delhi",
+      "requested_latitude": 28.73,
+      "requested_longitude": 77.17,
+      "response_latitude": 28.700005,
+      "response_longitude": 77.20001,
+      "location_id": 4,
+      "elevation_m": 214.0,
+      "interval_count": 24,
+      "first_interval": "2026-11-27T00:00",
+      "last_interval": "2026-11-27T23:00",
+      "pm2_5_non_null_count": 24,
+      "pm2_5_min": 62.9,
+      "pm2_5_max": 255.2,
+      "pm2_5_sample": [
+        160.2,
+        159.7,
+        161.1,
+        162.5,
+        163.9,
+        166.2
+      ],
+      "series_fingerprint": "9d1d1e91a131deed"
+    }
+  ],
+  "notes": [
+    "Read-only, unauthenticated probe. No API keys or household data were sent.",
+    "Response coordinates are model grid-cell centers, not monitoring stations.",
+    "Identical fingerprints mean identical PM2.5 series; they do not establish measurement accuracy."
+  ]
+}

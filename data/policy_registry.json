@@ -1,0 +1,343 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "registry_version": "1.1.0",
+  "last_updated": "2026-11-24",
+  "precedence_hierarchy": {
+    "1": "Applicable statutory law / official government order (e.g. CAQM Act directives, Delhi Gazette notifications)",
+    "2": "MoHFW / NCDC national public health advisory (recommendation safeguards and vulnerability rules)",
+    "3": "WHO international scientific guidelines (contextual guidance)",
+    "4": "Peer-reviewed scientific research (empirical parameter bounds)"
+  },
+  "policies": [
+    {
+      "policy_id": "pol_caqm_grap_stage1",
+      "title": "CAQM GRAP Stage I — Poor Air Quality Citizen & Institutional Measures",
+      "issuer": "Commission for Air Quality Management (CAQM)",
+      "order_number": "CAQM/Dir/2026/GRAP-01",
+      "jurisdiction": "Delhi NCR",
+      "precedence_level": 1,
+      "source_id": "src_caqm_grap_2026",
+      "retrieval_method": "team_entered_unverified",
+      "last_checked_time": "2026-11-24T06:00:00+05:30",
+      "status": "unverified",
+      "verification_metadata": {
+        "verification_status": "unverified",
+        "reason": "The listed order identifier, exact provisions, applicability, and dates have not been verified against an authoritative order. Do not apply or display as active."
+      },
+      "applicability": {
+        "aqi_range": {
+          "min": 201,
+          "max": 300
+        },
+        "affected_entities": [
+          "citizen",
+          "household",
+          "commercial_building"
+        ],
+        "target_activities": [
+          "vehicle_use",
+          "domestic_waste",
+          "generator_use"
+        ]
+      },
+      "effective_start": "2026-10-01",
+      "effective_end": "2027-02-28",
+      "exceptions": [
+        "Emergency services",
+        "Hospitals",
+        "Metro rail infrastructure"
+      ],
+      "provisions": [
+        "Citizens Charter: Ensure vehicle engines are properly tuned and tyres properly inflated.",
+        "Ensure valid Pollution Under Control (PUC) certificate is maintained.",
+        "Do not dispose of garden waste, plastic, or dry leaves by open burning.",
+        "Avoid using personal diesel generators for non-emergency residential use."
+      ]
+    },
+    {
+      "policy_id": "pol_caqm_grap_stage2",
+      "title": "CAQM GRAP Stage II — Very Poor Air Quality Citizen & Transport Measures",
+      "issuer": "Commission for Air Quality Management (CAQM)",
+      "order_number": "CAQM/Dir/2026/GRAP-02",
+      "jurisdiction": "Delhi NCR",
+      "precedence_level": 1,
+      "source_id": "src_caqm_grap_2026",
+      "retrieval_method": "team_entered_unverified",
+      "last_checked_time": "2026-11-24T06:00:00+05:30",
+      "status": "unverified",
+      "verification_metadata": {
+        "verification_status": "unverified",
+        "reason": "The listed order identifier, exact provisions, applicability, and dates have not been verified against an authoritative order. Do not apply or display as active."
+      },
+      "applicability": {
+        "aqi_range": {
+          "min": 301,
+          "max": 400
+        },
+        "affected_entities": [
+          "citizen",
+          "household",
+          "restaurant_hotel"
+        ],
+        "target_activities": [
+          "commute",
+          "solid_fuel_use",
+          "personal_transport"
+        ]
+      },
+      "effective_start": "2026-10-15",
+      "effective_end": "2027-02-28",
+      "exceptions": [
+        "Essential security staff room heaters (electric provided by RWAs)"
+      ],
+      "provisions": [
+        "Citizens Charter: Shift from private vehicles to public transport, metro, or carpooling.",
+        "Replace vehicle air filters to maintain fuel efficiency and lower emissions.",
+        "Hotels and open eateries prohibited from using coal or firewood in tandoors.",
+        "RWAs must provide electric heaters to night security staff to prevent open biomass/trash burning."
+      ]
+    },
+    {
+      "policy_id": "pol_caqm_grap_stage3_schools",
+      "title": "CAQM GRAP Stage III — School Physical Activity Restrictions",
+      "issuer": "Commission for Air Quality Management (CAQM)",
+      "order_number": "CAQM/Dir/2026/GRAP-03",
+      "jurisdiction": "Delhi NCR",
+      "precedence_level": 1,
+      "source_id": "src_caqm_grap_2026",
+      "retrieval_method": "team_entered_unverified",
+      "last_checked_time": "2026-11-24T06:00:00+05:30",
+      "status": "unverified",
+      "verification_metadata": {
+        "verification_status": "unverified",
+        "reason": "The listed order identifier, exact provisions, applicability, and dates have not been verified against an authoritative order. Do not apply or display as active."
+      },
+      "applicability": {
+        "aqi_range": {
+          "min": 401,
+          "max": 450
+        },
+        "affected_entities": [
+          "school",
+          "educational_institution"
+        ],
+        "target_activities": [
+          "outdoor_sports",
+          "school_assembly",
+          "physical_education"
+        ]
+      },
+      "effective_start": "2026-11-01",
+      "effective_end": "2027-01-31",
+      "exceptions": [
+        "Indoor air-conditioned classrooms with monitored air quality"
+      ],
+      "provisions": [
+        "Discontinue outdoor morning assemblies and physical education outdoors for all grades.",
+        "State governments in NCR may discontinue in-person classes for children up to Class V.",
+        "Inter-school athletic events must be postponed or held indoors."
+      ]
+    },
+    {
+      "policy_id": "pol_caqm_advisory18_sports",
+      "title": "CAQM Advisory No. 18 — Winter Sports Rescheduling Directive",
+      "issuer": "Commission for Air Quality Management (CAQM)",
+      "order_number": "Advisory No. 18 (2026)",
+      "jurisdiction": "Delhi NCR",
+      "precedence_level": 1,
+      "source_id": "src_caqm_advisory18_2026",
+      "retrieval_method": "team_entered_unverified",
+      "last_checked_time": "2026-11-24T06:00:00+05:30",
+      "status": "unverified",
+      "verification_metadata": {
+        "verification_status": "unverified",
+        "reason": "The listed order identifier, exact provisions, applicability, and dates have not been verified against an authoritative order. Do not apply or display as active."
+      },
+      "applicability": {
+        "aqi_range": {
+          "min": 301,
+          "max": 500
+        },
+        "affected_entities": [
+          "school",
+          "sports_academy",
+          "university"
+        ],
+        "target_activities": [
+          "outdoor_sports_tournament",
+          "athletic_meet",
+          "marathon"
+        ]
+      },
+      "effective_start": "2026-11-01",
+      "effective_end": "2026-12-31",
+      "exceptions": [
+        "Events conducted entirely within indoor stadiums with mechanical filtration"
+      ],
+      "provisions": [
+        "Reschedule open-air sports tournaments, running trials, and inter-school leagues scheduled in November and December to later months.",
+        "Shift mandatory physical training to indoor ventilated halls."
+      ]
+    },
+    {
+      "policy_id": "pol_delhi_gazette_biomass_ban",
+      "title": "Delhi Winter Gazette — Prohibition of Open Burning and Sweeping Controls",
+      "issuer": "Department of Environment, GNCTD / DPCC",
+      "order_number": "F.10(39)/ENV/2026/5124-5140",
+      "jurisdiction": "NCT of Delhi",
+      "precedence_level": 1,
+      "source_id": "src_delhi_gazette_2026",
+      "retrieval_method": "team_entered_unverified",
+      "last_checked_time": "2026-11-24T06:00:00+05:30",
+      "status": "unverified",
+      "verification_metadata": {
+        "verification_status": "unverified",
+        "reason": "The listed order identifier, exact provisions, applicability, and dates have not been verified against an authoritative order. Do not apply or display as active."
+      },
+      "applicability": {
+        "aqi_range": {
+          "min": 0,
+          "max": 500
+        },
+        "affected_entities": [
+          "resident",
+          "commercial_establishment",
+          "municipal_corporation"
+        ],
+        "target_activities": [
+          "leaf_burning",
+          "garbage_burning",
+          "road_sweeping"
+        ]
+      },
+      "effective_start": "2026-06-23",
+      "effective_end": "2027-06-22",
+      "exceptions": [],
+      "provisions": [
+        "Complete statutory ban on open burning of garbage, plastics, and horticulture waste with mandatory spot fines.",
+        "Dry sweeping of major arterial roads without prior water-sprinkling is strictly prohibited."
+      ]
+    },
+    {
+      "policy_id": "pol_ncdc_poor_aqi_outdoor_exertion",
+      "title": "MoHFW/NCDC 2025 Advisory — Outdoor physical activity by AQI category",
+      "issuer": "National Centre for Disease Control (NCDC), MoHFW",
+      "order_number": "4535088/2025/169",
+      "jurisdiction": "India (National)",
+      "precedence_level": 2,
+      "source_id": "src_ncdc_advisory_2025",
+      "retrieval_method": "official_source_checked",
+      "last_checked_time": "2026-11-24T06:00:00+05:30",
+      "status": "official_source_checked",
+      "verification_metadata": {
+        "verification_status": "official_source_checked",
+        "source_document_reference": "4535088/2025/169",
+        "checked_date": "2026-11-24",
+        "limitation": "Public health recommendation; not a household legal prohibition."
+      },
+      "applicability": {
+        "aqi_categories": [
+          "Poor",
+          "Very Poor",
+          "Severe"
+        ],
+        "affected_entities": [
+          "general_public"
+        ],
+        "target_activities": [
+          "outdoor_exertion"
+        ]
+      },
+      "effective_start": "2025-11-01",
+      "effective_end": null,
+      "exceptions": [
+        "Does not cancel fixed essential commutes or work shifts; use feasible exposure minimization."
+      ],
+      "provisions": [
+        "Poor (201–300): general population should avoid outdoor physical exertion.",
+        "Very Poor (301–400): avoid outdoor physical activities, especially during morning and late evening.",
+        "Severe (401–500): avoid outdoor physical activities.",
+        "These are precautionary recommendations, not legal prohibitions."
+      ]
+    },
+    {
+      "policy_id": "pol_ncdc_very_poor_windows",
+      "title": "MoHFW/NCDC 2025 Advisory — Outdoor timing and ventilation guidance",
+      "issuer": "National Centre for Disease Control (NCDC), MoHFW",
+      "order_number": "4535088/2025/169",
+      "jurisdiction": "India (National)",
+      "precedence_level": 2,
+      "source_id": "src_ncdc_advisory_2025",
+      "retrieval_method": "official_source_checked",
+      "last_checked_time": "2026-11-24T06:00:00+05:30",
+      "status": "official_source_checked",
+      "verification_metadata": {
+        "verification_status": "official_source_checked",
+        "source_document_reference": "4535088/2025/169",
+        "checked_date": "2026-11-24",
+        "limitation": "Public health recommendation; not a household legal prohibition."
+      },
+      "applicability": {
+        "aqi_categories": [
+          "Poor",
+          "Very Poor",
+          "Severe"
+        ],
+        "affected_entities": [
+          "general_public",
+          "household"
+        ],
+        "target_activities": [
+          "outdoor_walk_run_exercise",
+          "external_window_opening"
+        ]
+      },
+      "effective_start": "2025-11-01",
+      "effective_end": null,
+      "exceptions": [],
+      "provisions": [
+        "On poor-to-severe days, avoid outdoor morning and late-evening walks, runs and exercise.",
+        "Do not open external doors and windows during morning and late-evening hours; if ventilation is necessary, the advisory suggests 12 p.m. to 4 p.m.",
+        "The same advisory separately states cooking areas should be well ventilated to reduce household air pollution. Do not generate a ventilation recommendation without considering indoor combustion and the household context.",
+        "These are advisory recommendations, not legal prohibitions."
+      ]
+    },
+    {
+      "policy_id": "pol_ncdc_school_outdoor_activity",
+      "title": "MoHFW/NCDC 2025 Advisory — School outdoor activity precautions",
+      "issuer": "Ministry of Health and Family Welfare / National Centre for Disease Control (NCDC)",
+      "order_number": "4535088/2025/169",
+      "jurisdiction": "India (National)",
+      "precedence_level": 2,
+      "source_id": "src_ncdc_advisory_2025",
+      "retrieval_method": "official_source_checked",
+      "last_checked_time": "2026-11-24T00:00:00+05:30",
+      "status": "official_source_checked",
+      "verification_metadata": {
+        "verification_status": "official_source_checked",
+        "source_document_reference": "4535088/2025/169",
+        "checked_date": "2026-11-24",
+        "limitation": "School advisory recommendation, not a legal closure order."
+      },
+      "applicability": {
+        "aqi_categories": [
+          "Poor",
+          "Very Poor",
+          "Severe"
+        ],
+        "affected_entities": [
+          "school"
+        ],
+        "target_activities": [
+          "school_outdoor_activity"
+        ]
+      },
+      "effective_start": "2025-11-01",
+      "effective_end": null,
+      "exceptions": [],
+      "provisions": [
+        "Schools should limit outdoor activities during higher pollution levels. During breaks, stay indoors and minimize outdoor exposure. Running, jogging and playing may be avoided or postponed. This is advisory guidance, not a legal prohibition."
+      ]
+    }
+  ]
+}

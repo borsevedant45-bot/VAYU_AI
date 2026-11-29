@@ -1,0 +1,12 @@
+{
+  "configuration_version": "1.0.0",
+  "claim_registry_capacity": 512,
+  "daily_coverage_minutes": 1440,
+  "require_forecast_for_future_comparison": true,
+  "freshness_limit_source": "data/optimizer_config.json:maximum_retrieval_age_minutes",
+  "unresolved_gates": {
+    "max_station_distance_km": null,
+    "max_observation_age_hours": null
+  },
+  "prose_number_allowlist": ["PM2.5", "N95"]
+}

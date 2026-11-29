@@ -1,0 +1,73 @@
+{
+  "schema": "vayu-caqm-grap-verification-v1",
+  "generated_at_utc": "2026-11-26T02:29:53Z",
+  "generated_at_ist": "2026-11-26T07:59:53+05:30",
+  "retrieval_method": "read-only official CAQM GRAP Orders API query",
+  "source_endpoint": "https://caqm.nic.in/website/api/Home/Getlatestdocumentpolicy?category=10&subcategory=18",
+  "source_page": "https://caqm.nic.in/landingpage/pages/grap/grap-orders",
+  "official_order_count_returned": 94,
+  "latest_order": {
+    "document_id": 32223,
+    "publish_date": "2026-11-17",
+    "updated_at": "2026-11-17T17:34:28.718623",
+    "title": "Order dated 17.11.2026 - Revocation of actions under Stage III ('Severe' category, AQI range 401-450) of GRAP and intensifying actions under Stage-I & II of Graded Response Action Plan",
+    "pdf_url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/b91570de-8cc1-4735-8879-28f2bc1550f2.pdf"
+  },
+  "stage_orders": [
+    {
+      "stage": 1,
+      "document_id": 21668,
+      "publish_date": "2026-10-21",
+      "title": "Order dated 21.10.2026 - Implementation of actions under Stage-I (Poor Air Quality, AQI: 201-300) of extant schedule of GRAP in Delhi-NCR"
+    },
+    {
+      "stage": 2,
+      "document_id": 25831,
+      "publish_date": "2026-11-02",
+      "title": "Order dated 02.11.2026 - Implementation of actions under Stage-II ('Very Poor' Air Quality, AQI: 301-400) of extant schedule of GRAP in Delhi-NCR",
+      "pdf_url": "https://caqm.nic.in/FileUploadDomain/WebsiteDocument/GRAP/GRAP%20Orders/011a2816-839f-43e5-99df-e5a4019b6bb2.pdf"
+    },
+    {
+      "stage": 3,
+      "document_id": 27974,
+      "publish_date": "2026-11-06",
+      "title": "Invocation of actions under Stage-III ('Severe' Air Quality, AQI: 401-450) of extant schedule of GRAP in Delhi-NCR",
+      "status": "revoked"
+    }
+  ],
+  "official_conclusion": {
+    "confirmed_stages_as_of_latest_order": [
+      1,
+      2
+    ],
+    "stage_3_in_force": false,
+    "basis": "The latest GRAP order in the official CAQM GRAP Orders API is dated 2026-11-17. It revokes Stage III and states that Stage I and Stage II remain invoked and must be implemented under the revised GRAP schedule dated 2026-09-29. No later GRAP order was present in the official list at retrieval time.",
+    "automated_current_stage_api_available": false,
+    "manual_reverification_required_before_use": true
+  },
+  "conflicting_public_labels": {
+    "iitm_ews": {
+      "url": "https://ews.tropmet.res.in/",
+      "timestamp": "2026-11-26T07:00:00+05:30",
+      "label": "Poor - GRAP 1",
+      "interpretation": "This label is displayed alongside the current AQI category and is not a substitute for a CAQM Stage order. It must not be used to infer the official GRAP stage."
+    },
+    "news_reports": {
+      "examples": [
+        "The Statesman, 2026-11-24/25: GRAP Stage II remains in force",
+        "Good Air, updated 2026-11-20: GRAP Stage II is in force on top of Stage I"
+      ],
+      "interpretation": "Consistent with the latest official CAQM order, but secondary reporting is not an official retrieval source."
+    }
+  },
+  "policy_engine_state": {
+    "policy_rows_activated_from_grap_registry": false,
+    "reason": "data/policy_registry.json GRAP rows remain status=unverified and lack aqi_categories; policy_rules_from_registry skips them. Current GRAP status is therefore display/verification evidence, not an active policy constraint."
+  },
+  "caveats": [
+    "The CAQM endpoint is a document list, not a real-time stage-status endpoint.",
+    "The list may lag official publication; re-query before using the stage in a plan.",
+    "Do not derive GRAP status from AQI or from the IITM EWS label.",
+    "The 30.10.2026 precautionary-measures order is separate and continues where its terms state."
+  ]
+}
