@@ -4,9 +4,7 @@
 **Internal Codename:** VAYU  
 **Category:** Urban Air Quality Assistant / Counterfactual Decision Intelligence  
 **Pilot Geography:** Delhi / Delhi NCR  
-**Status:** Hackathon Prototype — Implemented Baseline & Deterministic Abstention Engine (Prompt 11B Proposed Schedule Orchestration remains BLOCKED)  
-**Development Framework:** Built with Google Antigravity (AI-assisted development workflow)  
-**License:** MIT (see LICENSE if applicable; third-party data licenses noted below)
+**Status:** Hackathon Prototype — Implemented Baseline & Deterministic Abstention Engine  
 
 ---
 
