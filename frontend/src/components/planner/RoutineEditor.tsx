@@ -198,7 +198,7 @@ export function RoutineEditor({
             {submitting ? 'Checking routine…' : 'Confirm routine and request assessment'}
           </button>
         </div>
-        <p className="microcopy">The routine is sent only to the VAYU backend for validation and planning. It is not sent to an external model or saved by the backend.</p>
+        <p className="microcopy">Your confirmed schedule is sent only to the VAYU backend for validation and evidence checks. It is not sent to an external AI model or saved as a household profile by the backend.</p>
       </div>
     </section>
   );

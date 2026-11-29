@@ -4,10 +4,11 @@
 **Internal Codename:** VAYU  
 **Judges-Facing Category:** Counterfactual Clean-Air Planner  
 **Initial Pilot Geography:** Delhi / Delhi NCR  
-**Last Updated:** 2026-11-27  
+**Last Updated:** 2026-11-29  
 **Current Phase:** Prompt 11D.2 — Environmental Data Architecture & Canonical Contract Design (architecture specification complete)  
 **Phase Status:** 11D.2 architecture specification complete — canonical contracts, provider mappings, quality/freshness policy, licensing/cache boundaries defined; 6 deliverables produced; 11B remains **BLOCKED** (DEC-043); 11D.3 not started; 17 PENDING.  
-**Next Phase:** 11D.3 — Implementation Planning (contingent on 11D.6 decision); 11B remains blocked pending data-readiness gates; 17 not started.
+**Next Phase:** 11D.3 — Implementation Planning (contingent on 11D.6 decision); 11B remains blocked pending data-readiness gates; 17 not started.  
+**Deployment Status:** Vercel backend HTTP 500 root cause fixed in `vercel.json`; production redeploy and post-deploy verification pending (DEC-054).
 
 ---
 
@@ -482,5 +483,21 @@ These are controlled fixture/unit and schema checks, not HTTPX endpoint executio
   1. Manually check Hack2skill portal dashboard for live timer and required fields.
   2. Authorize `git init`, stage, commit, and push to GitHub.
   3. Deploy frontend/backend to public cloud hosting.
-  4. Record 2–3 minute demo video following the honest golden path.
+  4. Record 2-3 minute demo video following the honest golden path.
   5. Publish LinkedIn post and complete portal form submission.
+
+## 19. Deployment 500 Remediation & Privacy Microcopy (2026-11-29)
+
+**Status:** LOCAL FIX VERIFIED -- PRODUCTION REDEPLOY PENDING
+
+- **Reported failure:** `GET https://vayuai-self.vercel.app/api/v1/localities` returned HTTP 500 with `X-Vercel-Error: FUNCTION_INVOCATION_FAILED`; the frontend displayed "Locality service unavailable -- A server error has occurred." `/api/v1/health` failed identically.
+- **Root cause:** The Vercel `backend` service used `root: "backend"`, so only `backend/` was bundled. `backend/main.py` imported `backend.app.main`, but the parent `backend` package did not exist in the bundle (`ModuleNotFoundError: No module named 'backend'`). In addition, `backend/app/services/claims.py` loads `data/claims_config.json` at import time, and the repository-root `data/` directory was outside the service root, so the app could not initialize even after the import path was corrected.
+- **Fix:** The backend service now uses `root: "."`, an explicit `entrypoint: "backend.main:app"`, and `installCommand: "python -m pip install -r backend/requirements.txt"`. This keeps the repository root as the bundle base, so `backend/`, `data/`, and the existing absolute imports resolve exactly as they do locally. No application logic, API contract, provider behavior, or data file was changed.
+- **Privacy microcopy:** `frontend/src/components/planner/RoutineEditor.tsx` now states: "Your confirmed schedule is sent only to the VAYU backend for validation and evidence checks. It is not sent to an external AI model or saved as a household profile by the backend." Backend review confirmed no household-profile persistence, no external AI-model call, and no routine content in logs.
+- **Verification executed (local, Vercel-root simulation):**
+  - Backend: `.venv\Scripts\python.exe -m pytest -q` -- **224 passed, 5 skipped**.
+  - Frontend: `npm test` -- **23 passed**; `npm run type-check` -- passed; `npm run build` -- passed.
+  - Deployment-layout HTTP check (temporary copy containing only `backend/` and `data/`, served with `uvicorn backend.main:app`): `GET /api/v1/localities` -- **200** (5 localities); `GET /api/v1/health` -- **200**; `GET /api/v1/air-quality/loc_delhi_central/observation` -- **200** with `provenance: Modelled`, `spatial_resolution: ~45 km grid (CAMS Global)`, original provider timestamp, and shareability terms; `GET .../forecast?hours=3` -- **200** with `provenance: Forecast`; invalid locality -- **404** `LOCALITY_NOT_FOUND`.
+  - `vercel.json` parsed as valid JSON.
+- **Remaining limitation:** Production verification is pending. No Vercel CLI, token, or linked project is available in this environment; the owner must push the configuration change (or redeploy through the Vercel dashboard) and re-check the live endpoints. Until then, the deployed site should not be described as fixed.
+- **Safeguards preserved:** Prompt 11B remains **BLOCKED** (DEC-043); no proposed schedule, exposure percentage, AQI, GRAP stage, indoor estimate, or fabricated provider value was introduced. Air-context continues to distinguish Modelled current conditions from Forecast intervals and to expose missing-data/abstention behavior.

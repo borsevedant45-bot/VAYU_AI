@@ -2,8 +2,10 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "services": {
     "backend": {
-      "root": "backend",
-      "framework": "fastapi"
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "backend.main:app",
+      "installCommand": "python -m pip install -r backend/requirements.txt"
     },
     "frontend": {
       "root": "frontend",

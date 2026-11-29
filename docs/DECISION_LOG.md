@@ -667,3 +667,19 @@
 - **Alternatives Considered:** Claiming partial implementation of proposed schedules or omitting limitations from README. Strictly rejected per `AGENTS.md` Sections 1 & 8.
 - **Consequence:** The repository is fully prepared for immediate public release upon owner authorization.
 - **Reversibility:** Irreversible for Prompt 17B documentation baseline.
+
+---
+
+### DEC-054: Vercel Backend Service Root and Deployment Import Correction
+- **Date:** 2026-11-29
+- **Status:** APPROVED / ACTIVE (release-blocking remediation)
+- **Context:** The public Vercel deployment returned HTTP 500 for `/api/v1/localities` and `/api/v1/health`. The backend service root was `backend`, so Vercel bundled only that directory. `backend/main.py` imports `backend.app.main`, but the parent `backend` package was absent from the bundle (`ModuleNotFoundError: No module named 'backend'`). `backend/app/services/claims.py` also reads repository-root `data/claims_config.json` at import time, so the data directory had to be inside the bundle as well.
+- **Decision:**
+  1. Set the backend service `root` to `.` and the explicit `entrypoint` to `backend.main:app`.
+  2. Install dependencies explicitly with `python -m pip install -r backend/requirements.txt` so the repository-root `pyproject.toml` (pytest-only) cannot cause Vercel's uv-based installer to skip runtime dependencies.
+  3. Keep `backend/main.py`, all API contracts, provider adapters, calculation code, and data files unchanged.
+  4. Replace the routine privacy microcopy with the approved wording; no persistence or external-model behavior was added.
+- **Evidence / Source:** Vercel `FUNCTION_INVOCATION_FAILED` response; local reproduction of `ModuleNotFoundError: No module named 'backend'`; import-time `FileNotFoundError` for `data/claims_config.json`; Vercel Services config reference; local HTTP checks in a temporary root-`.` bundle; `npm test`, `npm run type-check`, `npm run build`, and backend `pytest`.
+- **Alternatives Considered:** (a) Keeping `root: "backend"` and adding a `sys.modules` import shim; rejected because the import-time data read would still fail and the data directory would remain outside the bundle. (b) Copying or moving `data/` into `backend/`; rejected because it duplicates or relocates versioned data and requires path changes across services, tests, and replay adapters. (c) Relying on Vercel auto-detection of `backend/main.py`; rejected because it did not resolve the parent-package import and is not explicit.
+- **Consequence:** The backend bundle now contains the repository root, so `backend/` and `data/` resolve identically to local development. Production remains unverified until the owner redeploys. Prompt 11B remains **BLOCKED**; no scientific scope or claim boundary changed.
+- **Reversibility:** Reversible by restoring the previous `vercel.json` service root; the application code is unchanged.
