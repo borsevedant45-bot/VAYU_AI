@@ -25,7 +25,9 @@ from backend.app.schemas.planner import (
     RoutineSegment,
 )
 from backend.app.schemas.timeline import ActivityCategory, EnvironmentType
-from backend.app.services.claims import ClaimRegistry, issue_plan_artifacts, validate_and_render
+from backend.app.services.claim_pipeline import validate_and_render
+from backend.app.services.claim_registry import ClaimRegistry
+from backend.app.services.claims import issue_plan_artifacts
 
 logger = logging.getLogger("vayu.planner")
 

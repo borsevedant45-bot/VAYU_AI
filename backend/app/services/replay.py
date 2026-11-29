@@ -17,7 +17,7 @@ from backend.app.schemas.replay import (
     ReplayStage,
     ReplayStationReference,
 )
-from backend.app.services.claims import evaluate_abstention
+from backend.app.services.abstention import evaluate_abstention
 
 
 class HistoricalReplayError(ValueError):

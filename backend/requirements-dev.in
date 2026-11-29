@@ -1,0 +1,4 @@
+# Development and test tools layered over the same runtime source requirements.
+-r requirements.in
+pytest>=8.0.0
+pytest-asyncio>=0.24.0

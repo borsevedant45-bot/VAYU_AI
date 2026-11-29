@@ -14,7 +14,8 @@ Invariants:
 """
 
 from datetime import datetime, timezone
-from typing import Dict, Optional
+from typing import Dict, Optional, TypedDict
+
 from backend.app.integrations.cache import SafeAirQualityCache
 from backend.app.integrations.cpcb import CpcbAirQualityAdapter
 from backend.app.integrations.open_meteo import OpenMeteoAirQualityAdapter
@@ -25,11 +26,22 @@ from backend.app.schemas.air_quality import (
     ProviderResponse,
     ProviderUnavailableReason,
 )
-from backend.app.schemas.common import GeoCoordinates, LocalityInfo
+from backend.app.schemas.common import GeoCoordinates
+
+
+class LocalityRecord(TypedDict):
+    """Provider-service view of a supported locality and its mapped station."""
+
+    id: str
+    name: str
+    zone: str
+    station_id: str
+    station_name: str
+    coordinates: GeoCoordinates
 
 
 # Candidate Delhi Localities mapped to CAAQMS Monitoring Stations (from DEC-012)
-DELHI_LOCALITIES: Dict[str, dict] = {
+DELHI_LOCALITIES: Dict[str, LocalityRecord] = {
     "loc_delhi_central": {
         "id": "loc_delhi_central",
         "name": "Connaught Place / Mandir Marg",
@@ -88,10 +100,10 @@ class AirQualityService:
         self.open_meteo = open_meteo_adapter or OpenMeteoAirQualityAdapter()
         self.cache = cache or SafeAirQualityCache()
 
-    def get_locality(self, locality_id: str) -> Optional[dict]:
+    def get_locality(self, locality_id: str) -> Optional[LocalityRecord]:
         return DELHI_LOCALITIES.get(locality_id)
 
-    def list_localities(self) -> Dict[str, dict]:
+    def list_localities(self) -> Dict[str, LocalityRecord]:
         return DELHI_LOCALITIES
 
     async def get_current_observation(

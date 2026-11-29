@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Query
 
-from backend.app.integrations.service import AirQualityService
+from backend.app.integrations.service import AirQualityService, LocalityRecord
 from backend.app.schemas.api import (
     ForecastContextResponse,
     LocalityContextResponse,
@@ -22,7 +22,7 @@ router = APIRouter(tags=["Golden path context"])
 air_quality_service = AirQualityService()
 
 
-def _locality_or_404(locality_id: str) -> dict:
+def _locality_or_404(locality_id: str) -> LocalityRecord:
     locality = air_quality_service.get_locality(locality_id)
     if locality is None:
         raise HTTPException(404, detail={"code": "LOCALITY_NOT_FOUND", "message": "Select a supported locality."})

@@ -7,7 +7,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from backend.app.integrations.service import AirQualityService
+from backend.app.integrations.service import AirQualityService, LocalityRecord
 from backend.app.schemas.api import (
     LocalityContextResponse,
     PlanDataContext,
@@ -18,8 +18,9 @@ from backend.app.schemas.api import (
     StationContext,
 )
 from backend.app.schemas.claims import AbstentionContext, AbstentionRecord
-from backend.app.schemas.air_quality import ProviderResponse
-from backend.app.services.claims import evaluate_abstention
+from backend.app.schemas.air_quality import NormalizedForecast, ProviderResponse
+from backend.app.schemas.timeline import HouseholdProfile
+from backend.app.services.abstention import evaluate_abstention
 
 
 _ROOT = Path(__file__).resolve().parents[3]
@@ -39,7 +40,7 @@ class ApiOrchestrationError(ValueError):
         self.status_code = status_code
 
 
-def validate_profile(profile, air_quality: AirQualityService) -> ProfileValidationResponse:
+def validate_profile(profile: HouseholdProfile, air_quality: AirQualityService) -> ProfileValidationResponse:
     """Validate coarse locality and the already-schema-checked complete timeline."""
     locality = air_quality.get_locality(profile.locality_id)
     if locality is None:
@@ -61,7 +62,7 @@ def validate_profile(profile, air_quality: AirQualityService) -> ProfileValidati
     )
 
 
-def locality_context(locality: dict) -> LocalityContextResponse:
+def locality_context(locality: LocalityRecord) -> LocalityContextResponse:
     """Build a station context while clearly exposing its unverified live access state."""
     coordinates = locality["coordinates"]
     return LocalityContextResponse(
@@ -82,7 +83,7 @@ def _indoor_evidence_available() -> bool:
         return False
 
 
-def _requires_national_aqi(profile) -> bool:
+def _requires_national_aqi(profile: HouseholdProfile) -> bool:
     return any(
         activity.environment.value == "outdoor"
         and activity.activity_category.value == "exercise_leisure"
@@ -100,7 +101,7 @@ def _maximum_retrieval_age_minutes() -> int | None:
         return None
 
 
-def _forecast_age_state(data, now: datetime, maximum_age_minutes: int | None) -> str:
+def _forecast_age_state(data: NormalizedForecast, now: datetime, maximum_age_minutes: int | None) -> str:
     if maximum_age_minutes is None:
         return "unknown"
     try:

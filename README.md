@@ -54,7 +54,7 @@ The running prototype demonstrates an honest, guest-accessible workflow without 
 1. **Locality Context:** The adult user selects one of five representative Delhi zones (Central, East, South, West, North).
 2. **Atmospheric Context Inspection:** VAYU displays Open-Meteo modelled current $\text{PM}_{2.5}$ and 24-hour hourly forecasts with explicit provenance (`Modelled` / `Forecast`) and grid-scale resolution (~45 km). National AQI and GRAP stages are displayed as `Unavailable` due to the absence of authenticated CPCB multi-pollutant station feeds and automated policy stage feeds.
 3. **24-Hour Routine Construction:** The adult builds or selects an editable baseline schedule covering exactly 1,440 minutes with zero gaps and zero overlaps (including midnight-crossing split handling).
-4. **Plan Request & Safe Abstention:** Upon submitting the confirmed baseline, the backend retrieves verified forecast context and evaluates readiness. Because reviewed indoor factors and live CPCB multi-pollutant inputs are unavailable, the system safely abstains from generating a speculative schedule:
+4. **Plan Request & Safe Abstention:** Upon submitting the confirmed baseline, the backend retrieves provider forecast context from the Open-Meteo model and evaluates readiness. This forecast is labelled `Forecast` and is distinct from observed monitoring-station data and independently verified outcomes. Because reviewed indoor factors and live CPCB multi-pollutant inputs are unavailable, the system safely abstains from generating a speculative schedule:
    - Response status: `not_generated`
    - Validation status: `not_attempted`
    - Feasibility status: `not_evaluated`
@@ -162,12 +162,12 @@ cd VAYU_AI
 # Create virtual environment and install dependencies
 uv venv .venv --python 3.12
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-uv pip install -r backend/requirements.txt
+uv pip sync backend/requirements-dev.txt
 
 # Launch FastAPI backend service
 uvicorn backend.app.main:create_app --factory --host 127.0.0.1 --port 8000 --reload
 ```
-The backend API is accessible at `http://127.0.0.1:8000`. OpenAPI documentation is available at `http://127.0.0.1:8000/docs`.
+The backend API is accessible at `http://127.0.0.1:8000`. OpenAPI documentation is available at `http://127.0.0.1:8000/docs`. Developer setup syncs the hash-locked runtime and test dependencies from `backend/requirements-dev.txt`; Vercel installs only the pinned runtime lock in `backend/requirements.txt`.
 
 ### Frontend Setup
 ```bash
@@ -197,20 +197,21 @@ Testing is mandatory and non-negotiable per `AGENTS.md`. All test suites run loc
 
 ### 8.1 Backend Regression Suite (Python / Pytest)
 ```bash
-# Run backend test suite outside sandbox
-python -m pytest backend/tests/ -q
+# Run backend test suite with the supported Windows Selector/ASGI setup
+python -c "import asyncio, os, pytest; asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy()); os.environ['VAYU_RUN_WINDOWS_ASGI_TESTS']='1'; raise SystemExit(pytest.main(['-q','backend/tests']))"
 ```
-- **Result:** **229 passed in 2.33s** (0 failed, 0 skipped).
-- **Coverage:** Timeline normalization, midnight crossing, CPCB AQI breakpoints, policy precedence, exposure proxy golden calculations, deterministic optimizer constraints, claim registry minting, claim validator integrity, planner grammar, API orchestration abstention, action library filters, and historical replay.
+- **Result:** **239 passed in 2.19s** (0 failed, 0 skipped) in the CQ-03 verification run.
+- **Coverage:** Timeline normalization, midnight crossing, CPCB AQI breakpoints, policy precedence, exposure proxy golden calculations, deterministic optimizer constraints, claim registry minting, claim validator integrity, planner grammar, API orchestration abstention, action library filters, historical replay, and runtime/development dependency separation.
 
-### 8.2 Frontend Regression Suite (Node.js / Vitest)
+### 8.2 Frontend Regression Suite (Node.js built-in test runner)
 ```bash
 # Run frontend test suite and type check
 npm --prefix frontend run type-check
 npm --prefix frontend test
 ```
-- **Result:** **23 passed in 1.48s** (0 failed, 0 skipped); TypeScript check **0 errors**.
+- **Result:** **23 passed in 3.72s** (0 failed, 0 skipped); TypeScript check **0 errors**.
 - **Coverage:** Locality context rendering, adult profile confirmation, 1,440-minute baseline validation, API client error mapping, validated claim lookup boundary, HTML escaping, IndexedDB schema migration/rejection, export and deletion controls, service worker shell precaching, and stale cache presentation.
+- **Production build:** `npm --prefix frontend run build` — passed; Vite transformed 1,585 modules (JavaScript 215.34 kB / 66.42 kB gzip, CSS 15.95 kB / 4.49 kB gzip).
 
 ### 8.3 Data Registry Integrity Suite
 ```bash

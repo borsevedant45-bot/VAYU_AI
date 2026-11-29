@@ -3,7 +3,7 @@
 from fastapi import APIRouter, HTTPException
 
 from backend.app.schemas.api import ClaimLookupResponse, ReceiptLookupResponse
-from backend.app.services.claims import claim_registry, receipt_registry
+from backend.app.services.claim_registry import claim_registry, receipt_registry
 
 
 router = APIRouter(prefix="/claims", tags=["Claims"])

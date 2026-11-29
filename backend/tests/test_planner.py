@@ -20,8 +20,10 @@ from backend.app.services.planner import (
     RuntimeEligibility,
     interpret_routine_text,
 )
-from backend.tests.test_optimizer import optimizer_request
-from backend.app.services.claims import ClaimRegistry, issue_plan_artifacts, validate_and_render
+from backend.tests.support.optimizer_fixtures import optimizer_request
+from backend.app.services.claim_pipeline import validate_and_render
+from backend.app.services.claim_registry import ClaimRegistry
+from backend.app.services.claims import issue_plan_artifacts
 
 
 class RecordedGatewayFixture:

@@ -2,9 +2,28 @@
 
 **Project:** Counterfactual Clean-Air Planner (VAYU)  
 **Status:** Monitored Specification Gaps & Safe Interim Behaviours  
-**Last Updated:** 2026-11-27 (Prompt 11D.2 data-readiness decisions)
+**Last Updated:** 2026-11-29 (CQ-03 dependency and release verification)
 
 Per the Global Execution Contract and `AGENTS.md`, unresolved specification gaps must never be filled with unverified assumptions or hallucinated numbers. Each gap below identifies the exact ambiguity, its technical impact, the evidence required to close it, and the mandatory safe interim behaviour.
+
+## CQ-01 Claim Pipeline Finding F-01 — Resolved (2026-11-29)
+
+- **Resolution:** Claim issuance and independent validation now have separate owners coordinated by `claim_pipeline.py`. The validator performs its own expected metric, receipt-input, policy-reference, and evidence-source checks without importing private issuer helpers.
+- **Shared boundary:** Deterministic IDs and bounded lookup registration live in `claim_registry.py`; read-only versioned resource access lives in `claim_resources.py`; deterministic abstention logic lives in `abstention.py`. These modules contain no shared numerical claim verification implementation.
+- **Safeguards:** Existing tests and validation behavior for claim tampering, evidence references, units, calculation consistency, provenance, fixture-only claims, unsupported numerical prose, and fail-closed output are retained. Prompt 11B remains **BLOCKED**; this resolution does not authorize optimizer connection to the public plan route.
+- **Evidence:** `docs/architecture.md` CQ-01 section, `docs/EXECUTION_STATE.md` CQ-01 record, DEC-055, and `backend/tests/test_claims.py`.
+
+## CQ-02 Code Quality Findings F-04 through F-09 — Resolved (2026-11-29)
+
+- **Resolution:** Added concrete service boundary hints, restricted the CORS parser fallback to malformed JSON, and moved shared optimizer test data builders into neutral test support. README and architecture inventory now reflect runtime provenance, actual source locations, Python dependency pinning status, and the built-in Node test runner.
+- **Evidence:** `backend/tests/test_quality_remediation.py`, optimizer/claims/planner regression suites, `README.md`, `docs/architecture.md`, and the CQ-02 execution record.
+- **Still open:** F-02, F-03, and F-10 remain outside CQ-02. Prompt 11B remains **BLOCKED** and no optimizer connection to the public plan route is authorized by this remediation.
+
+## CQ-03 Dependency Finding F-10 — Resolved (2026-11-29)
+
+- **Resolution:** Split direct runtime and development/test dependency inputs, generated universal Python 3.12 locks with transitive pins and artifact hashes, and verified the Vercel install command still consumes only the runtime lock. The frontend remains governed by its npm lockfile.
+- **Security checks:** `npm --prefix frontend audit --audit-level=low` reported 0 vulnerabilities. `pip-audit` reported no known vulnerabilities for both Python lockfiles. `pip check` passed in fresh runtime and development environments. The earlier report from running `npm audit` at the repository root was not a frontend scan and is not used as project evidence.
+- **Remaining release limits:** Public homepage, health, readiness, and locality routes returned HTTP 200, but `/api/v1/health` reported `environment=development`; verify the Vercel production environment setting. CQ-03 changes are local and have not been deployed. Prompt 11B remains **BLOCKED**; production security controls and complete validated household planning remain gated as recorded in `docs/quality/release-readiness.md`.
 
 ---
 

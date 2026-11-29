@@ -1,4 +1,47 @@
-# Prompt 16C Release Readiness
+# CQ-03 Full Regression, Dependency and Release Verification (2026-11-29)
+
+**CQ-03 disposition:** **PASS for local regression and dependency verification.**
+**Overall release disposition:** **CONDITIONAL — not approved.** Prompt 11B remains **BLOCKED**.
+**Scope:** F-10 dependency ownership, locked runtime/dev installation, advisory scans, relevant regressions, production build, and read-only public smoke checks. No deployment or submission was performed.
+
+## CQ-03 evidence
+
+| Area | Result | Evidence |
+| --- | --- | --- |
+| Backend regression | **PASS** | 239 passed, 0 failed, 0 skipped using the documented Windows Selector/ASGI configuration in a fresh Python 3.12 development-lock environment. |
+| Registry validation | **PASS** | 3 passed, 0 warnings with `-W error`. |
+| Frontend tests | **PASS** | 23 passed, 0 failed, 0 skipped. The Node runner printed `WebSocket server error: Port 24678 is already in use`; it did not fail a test. |
+| Type check and production build | **PASS** | TypeScript reports 0 errors. Vite transformed 1,585 modules; JS 215.34 kB (66.42 kB gzip), CSS 15.95 kB (4.49 kB gzip). |
+| Python install integrity | **PASS** | Clean Python 3.12 runtime environment installed the runtime lock and passed `pip check`; clean dev environment resolved 30 compatible packages. The deployment app entry point imported successfully. |
+| Dependency advisories | **PASS** | `npm --prefix frontend audit --audit-level=low`: 0 vulnerabilities. `pip-audit` found no known vulnerabilities in either Python lock. |
+| Deployment configuration | **PASS locally** | `vercel.json` still installs only `backend/requirements.txt`; regression test asserts this contract, runtime-only contents, pinned requirements, and hashes. |
+| Public smoke | **PARTIAL PASS** | Read-only requests to `/`, `/api/v1/health`, `/api/v1/ready`, and `/api/v1/localities` returned HTTP 200. Health reports `environment=development`. CQ-03 lock changes remain local and were not deployed. |
+| Product release gate | **BLOCKED** | Prompt 11B remains blocked; no optimizer connection to the public plan route. Production environment configuration must be reconciled with the health response before release. |
+
+### Commands and counts
+
+- Backend: `C:\Users\VEDANT\AppData\Local\Temp\vayu-cq3-dev-locked\Scripts\python.exe -c "import asyncio, os, pytest; asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy()); os.environ['VAYU_RUN_WINDOWS_ASGI_TESTS']='1'; raise SystemExit(pytest.main(['-q','backend/tests']))"` — **239 passed**.
+- Registry: `C:\Users\VEDANT\AppData\Local\Temp\vayu-cq3-dev-locked\Scripts\python.exe -m pytest -q scripts/tests -W error` — **3 passed**.
+- Focused dependency boundary: `C:\Users\VEDANT\AppData\Local\Temp\vayu-cq3-dev-locked\Scripts\python.exe -m pytest -q backend/tests/test_quality_remediation.py` — **5 passed**; includes the new production-manifest/deployment assertion.
+- Frontend: `npm --prefix frontend test` — **23 passed**; `npm --prefix frontend run type-check` — passed; `npm --prefix frontend run build` — passed.
+- Python advisory scans: `uvx --from pip-audit pip-audit -r backend/requirements.txt` and `uvx --from pip-audit pip-audit -r backend/requirements-dev.txt` — no known vulnerabilities found.
+- Frontend advisory scan: `npm --prefix frontend audit --audit-level=low` — found 0 vulnerabilities.
+- Runtime install verification: `C:\Users\VEDANT\AppData\Local\Temp\vayu-cq3-runtime-locked\Scripts\python.exe -m pip install -r backend/requirements.txt`; then `C:\Users\VEDANT\AppData\Local\Temp\vayu-cq3-runtime-locked\Scripts\python.exe -m pip check` — no broken requirements. `C:\Users\VEDANT\AppData\Local\Temp\vayu-cq3-runtime-locked\Scripts\python.exe -c "from backend.main import app; print(app.title); print(len(app.routes))"` imported `backend.main:app` successfully.
+- The backend suite hangs in the restricted Windows sandbox during its ASGI socket tests; the same unchanged suite completed successfully using the documented Selector/ASGI setup outside that sandbox.
+
+### Dependency decision
+
+`backend/requirements.in` and `backend/requirements-dev.in` retain reviewed direct-dependency ranges. `backend/requirements.txt` is the universal Python 3.12 runtime lock with transitive pins and SHA-256 artifact hashes; it excludes pytest. `backend/requirements-dev.txt` layers test tooling over the same runtime inputs. `vercel.json` continues to run `python -m pip install -r backend/requirements.txt`. The frontend lockfile was not changed. One new test protects this deploy/runtime boundary.
+
+### Remaining release limitations
+
+- The public deployment was smoke-tested but not redeployed from the CQ-03 worktree. Its health endpoint currently reports `environment=development`, although health/readiness/locality checks return 200.
+- Prompt 11B remains **BLOCKED**. This work does not assert a complete validated household plan, independently revalidate live environmental providers, or exercise all production rate-limiting, logging, and retention controls.
+- Automated accessibility and performance evidence in earlier dated sections is historical and was not repeated in CQ-03. Evaluation scores are not inferred or guaranteed.
+
+---
+
+# Prompt 16C Release Readiness (historical verification record)
 
 **Date:** 2026-11-25  
 **Prompt 16C disposition:** **PASS** for the remediation and verification scope.  

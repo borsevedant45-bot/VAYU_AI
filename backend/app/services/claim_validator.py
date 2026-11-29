@@ -13,44 +13,61 @@ from pydantic import ValidationError
 from backend.app.schemas.claims import (
     ClaimMetric,
     ClaimValidationStatus,
+    ClaimUnit,
     NumericalClaim,
     PlanArtifacts,
     PlannerDraft,
+    PolicyReference,
+    ReceiptInput,
     ValidatedPlanPresentation,
     ValidationIssue,
     ValidationIssueCode,
 )
 from backend.app.schemas.exposure import ExposureStatus
-from backend.app.schemas.optimizer import OptimizerRequest, OptimizerResultStatus
+from backend.app.schemas.optimizer import OptimizerAlternative, OptimizerRequest, OptimizerResultStatus
 from backend.app.schemas.policy import PolicyContext
 from backend.app.schemas.timeline import ActivityCategory, EnvironmentType
 from backend.app.services.exposure import CALCULATION_VERSION
 from backend.app.services.policy import evaluate_policy, policy_rules_from_registry
 from backend.app.services.timeline import validate_proposed_schedule_preserves_fixed
-from backend.app.services.claims import (
-    _ACTION_LIBRARY_PATH,
-    _ABSTENTION_TEXT,
-    _CLAIM_PLACEHOLDER_PATTERN,
-    _CLAIMS_CONFIG_PATH,
-    _EXPECTED_UNITS,
-    _FALLBACK_TEXT,
-    _NUMBER_PATTERN,
-    _OPTIMIZER_CONFIG_PATH,
-    _POLICY_REGISTRY_PATH,
-    _SOURCE_REGISTRY_PATH,
-    ClaimRegistry,
-    _abstention_context,
-    _input_profiles,
-    _load_json,
-    _metric_values,
-    _policy_references,
-    _receipt_limitations,
-    _source_references,
-    claim_registry,
-    evaluate_abstention,
+from backend.app.services.abstention import build_abstention_context, evaluate_abstention
+from backend.app.services.claim_registry import ClaimRegistry
+from backend.app.services.claim_resources import (
+    ACTION_LIBRARY_PATH,
+    CLAIMS_CONFIG_PATH,
+    OPTIMIZER_CONFIG_PATH,
+    POLICY_REGISTRY_PATH,
+    SOURCE_REGISTRY_PATH,
+    load_json_object,
 )
 
 logger = logging.getLogger("vayu.claims")
+_FALLBACK_TEXT = "We couldn't validate the generated explanation. Review the plan status and evidence receipt."
+_ABSTENTION_TEXT = "No safe or feasible alternative can be established from current inputs."
+_NUMBER_PATTERN = re.compile(r"\d")
+_CLAIM_PLACEHOLDER_PATTERN = re.compile(r"\{\{claim:([a-zA-Z0-9_-]+)\}\}")
+_COMMON_RECEIPT_LIMITATIONS = (
+    "Concentration-time proxy is not inhaled dose, personal dose, or a health-risk score.",
+    "Low/central/high scenario estimates are not calibrated confidence intervals.",
+)
+_FIXTURE_RECEIPT_LIMITATION = "Fixture inputs are test-only and must never be presented as live data."
+_LIVE_RECEIPT_LIMITATION = "Claims use only the provider source, time resolution, and provenance listed in this receipt."
+_EXPECTED_UNITS = {
+    ClaimMetric.TRIP_REDUCTION_LOW: ClaimUnit.PERCENT,
+    ClaimMetric.TRIP_REDUCTION_CENTRAL: ClaimUnit.PERCENT,
+    ClaimMetric.TRIP_REDUCTION_HIGH: ClaimUnit.PERCENT,
+    ClaimMetric.DAILY_REDUCTION_LOW: ClaimUnit.PERCENT,
+    ClaimMetric.DAILY_REDUCTION_CENTRAL: ClaimUnit.PERCENT,
+    ClaimMetric.DAILY_REDUCTION_HIGH: ClaimUnit.PERCENT,
+    ClaimMetric.BASELINE_TOTAL_LOW: ClaimUnit.CONCENTRATION_TIME,
+    ClaimMetric.BASELINE_TOTAL_CENTRAL: ClaimUnit.CONCENTRATION_TIME,
+    ClaimMetric.BASELINE_TOTAL_HIGH: ClaimUnit.CONCENTRATION_TIME,
+    ClaimMetric.PROPOSED_TOTAL_LOW: ClaimUnit.CONCENTRATION_TIME,
+    ClaimMetric.PROPOSED_TOTAL_CENTRAL: ClaimUnit.CONCENTRATION_TIME,
+    ClaimMetric.PROPOSED_TOTAL_HIGH: ClaimUnit.CONCENTRATION_TIME,
+    ClaimMetric.AVOIDED_VEHICLE_KM: ClaimUnit.VEHICLE_KM,
+    ClaimMetric.CO2E_KG: ClaimUnit.KG_CO2E,
+}
 
 def _add_issue(issues: list[ValidationIssue], code: ValidationIssueCode, message: str) -> None:
     if not any(issue.code is code and issue.message == message for issue in issues):
@@ -58,7 +75,101 @@ def _add_issue(issues: list[ValidationIssue], code: ValidationIssueCode, message
 
 
 def _expected_claim_values(alternative) -> dict[ClaimMetric, float]:
-    return dict(_metric_values(alternative))
+    """Re-map the optimizer's typed results independently of claim issuance."""
+    comparison = alternative.claim_inputs
+    values: dict[ClaimMetric, float | None] = {
+        ClaimMetric.TRIP_REDUCTION_LOW: comparison.trip_reduction.low_percent,
+        ClaimMetric.TRIP_REDUCTION_CENTRAL: comparison.trip_reduction.central_percent,
+        ClaimMetric.TRIP_REDUCTION_HIGH: comparison.trip_reduction.high_percent,
+        ClaimMetric.DAILY_REDUCTION_LOW: comparison.full_day_reduction.low_percent,
+        ClaimMetric.DAILY_REDUCTION_CENTRAL: comparison.full_day_reduction.central_percent,
+        ClaimMetric.DAILY_REDUCTION_HIGH: comparison.full_day_reduction.high_percent,
+        ClaimMetric.BASELINE_TOTAL_LOW: comparison.baseline.low_total,
+        ClaimMetric.BASELINE_TOTAL_CENTRAL: comparison.baseline.central_total,
+        ClaimMetric.BASELINE_TOTAL_HIGH: comparison.baseline.high_total,
+        ClaimMetric.PROPOSED_TOTAL_LOW: comparison.proposed.low_total,
+        ClaimMetric.PROPOSED_TOTAL_CENTRAL: comparison.proposed.central_total,
+        ClaimMetric.PROPOSED_TOTAL_HIGH: comparison.proposed.high_total,
+        ClaimMetric.AVOIDED_VEHICLE_KM: alternative.transport.avoided_vehicle_km,
+        ClaimMetric.CO2E_KG: alternative.transport.co2e_kg,
+    }
+    return {metric: value for metric, value in values.items() if value is not None}
+
+
+def _expected_receipt_inputs(request: OptimizerRequest, alternative: OptimizerAlternative) -> list[ReceiptInput]:
+    """Reconstruct provider inputs from the request instead of using the issuer's receipt builder."""
+    environments = {
+        interval.environment for interval in request.profile.baseline_schedule.intervals
+    } | {interval.environment for interval in alternative.schedule.intervals}
+    slots_by_start = {slot.start_minute: slot for slot in request.planning_data.slots}
+    expected: list[ReceiptInput] = []
+    resolution = request.planning_data.temporal_resolution_minutes
+    for start_minute in range(0, 1440, resolution):
+        slot = slots_by_start.get(start_minute)
+        if slot is None:
+            continue
+        for environment in sorted(environments, key=lambda item: item.value):
+            concentration = slot.concentrations.get(environment)
+            if concentration is None:
+                continue
+            expected.append(ReceiptInput(
+                start_minute=start_minute,
+                environment=environment.value,
+                pollutant=concentration.pollutant,
+                low=concentration.low,
+                central=concentration.central,
+                high=concentration.high,
+                unit=concentration.unit,
+                provenance=concentration.provenance,
+                source_ids=concentration.source_ids,
+                support_start=concentration.support_start,
+                support_end=concentration.support_end,
+                temporal_support_minutes=concentration.temporal_support_minutes,
+            ))
+    return expected
+
+
+def _expected_policy_references(
+    request: OptimizerRequest,
+    alternative: OptimizerAlternative,
+    policy_registry: dict[str, Any],
+) -> list[PolicyReference]:
+    """Re-evaluate policy references independently of the receipt issuer."""
+    activity_aliases = {
+        ActivityCategory.EXERCISE_LEISURE: {"outdoor_exertion", "outdoor_walk_run_exercise"},
+        ActivityCategory.COMMUTE: {"commute", "vehicle_use", "personal_transport"},
+        ActivityCategory.SLEEP: {"sleep"},
+        ActivityCategory.WORK_STUDY: {"work_study"},
+        ActivityCategory.HOME_ROUTINE: {"home_routine"},
+        ActivityCategory.ESSENTIAL_ERRANDS: {"essential_errands"},
+    }
+    aqi = request.planning_data.national_aqi
+    category = aqi.category if aqi is not None and aqi.status.value == "complete" else None
+    references: dict[str, PolicyReference] = {}
+    rules = policy_rules_from_registry(policy_registry)
+    for activity in alternative.schedule.intervals:
+        for rule in rules:
+            if rule.activity not in activity_aliases.get(activity.activity_category, set()):
+                continue
+            decision = evaluate_policy(rule, PolicyContext(
+                jurisdiction=request.jurisdiction,
+                entity=request.entity,
+                activity=rule.activity,
+                today=date.fromisoformat(alternative.schedule.date),
+                aqi_category=category,
+                is_fixed=activity.is_fixed,
+                is_essential=activity.is_fixed and activity.activity_category in {
+                    ActivityCategory.COMMUTE, ActivityCategory.WORK_STUDY,
+                },
+            ))
+            references[rule.policy_id] = PolicyReference(
+                policy_id=rule.policy_id,
+                source_id=rule.source_id,
+                verification_status="official_source_checked",
+                decision="applies" if decision.applies else "not_applicable",
+                reason=decision.reason,
+            )
+    return [references[key] for key in sorted(references)]
 
 
 def _source_is_valid(source_id: str, source_registry: dict, is_fixture: bool, as_of: datetime) -> bool:
@@ -172,7 +283,7 @@ def _validate_registry_refs(artifacts: PlanArtifacts, request: OptimizerRequest,
                     alternative for alternative in artifacts.optimizer_result.alternatives
                     if alternative.candidate_id == receipt.recommendation_id
                 )
-                if reference not in _policy_references(request, candidate, policy_registry):
+                if reference not in _expected_policy_references(request, candidate, policy_registry):
                     _add_issue(issues, ValidationIssueCode.POLICY_STATUS_INVALID,
                                "A policy reference does not match the evaluator's applicability decision.")
 
@@ -300,7 +411,7 @@ def _validate_claims(artifacts: PlanArtifacts, request: OptimizerRequest,
             _add_issue(issues, ValidationIssueCode.CLAIM_PROVENANCE_INVALID,
                        "Claim source IDs are missing, unregistered, expired, or unverified.")
         if alternative is not None:
-            supporting_profiles = _input_profiles(request, alternative)
+            supporting_profiles = _expected_receipt_inputs(request, alternative)
             expected_source_ids = sorted(set(
                 alternative.claim_inputs.baseline.source_ids
                 + alternative.claim_inputs.proposed.source_ids
@@ -320,7 +431,7 @@ def _validate_claims(artifacts: PlanArtifacts, request: OptimizerRequest,
             _add_issue(issues, ValidationIssueCode.DATA_QUALITY_INVALID,
                        "Claim source data did not pass freshness and quality gates.")
         try:
-            optimizer_configuration = _load_json(_OPTIMIZER_CONFIG_PATH)
+            optimizer_configuration = load_json_object(OPTIMIZER_CONFIG_PATH)
             max_age = int(optimizer_configuration["maximum_retrieval_age_minutes"])
             age = request.as_of - claim.retrieval_timestamp
             if age < timedelta(0) or age > timedelta(minutes=max_age):
@@ -351,7 +462,7 @@ def _validate_receipts(artifacts: PlanArtifacts, request: OptimizerRequest,
                 _add_issue(issues, ValidationIssueCode.ACTION_ID_UNKNOWN,
                            "Receipt action selection does not match the deterministic recommendation.")
             expected_inputs = [item.model_dump(mode="json")
-                               for item in _input_profiles(request, alternative)]
+                               for item in _expected_receipt_inputs(request, alternative)]
             actual_inputs = [item.model_dump(mode="json") for item in receipt.relevant_inputs]
             if actual_inputs != expected_inputs:
                 _add_issue(issues, ValidationIssueCode.CLAIM_PROVENANCE_INVALID,
@@ -360,21 +471,22 @@ def _validate_receipts(artifacts: PlanArtifacts, request: OptimizerRequest,
                                   "Selected by deterministic optimization after hard-constraint checks."):
                 _add_issue(issues, ValidationIssueCode.RESPONSE_SCHEMA_INVALID,
                            "Receipt reason does not match the deterministic optimizer output.")
-            expected_policy_refs = _policy_references(request, alternative, policy_registry)
+            expected_policy_refs = _expected_policy_references(request, alternative, policy_registry)
             if receipt.policy_references != expected_policy_refs:
                 _add_issue(issues, ValidationIssueCode.POLICY_STATUS_INVALID,
                            "Receipt policy references do not match the canonical applicability checks.")
-            expected_sources = _source_references(
-                receipt.evidence_ids, source_registry, alternative.is_fixture,
-            )
-            if receipt.sources != expected_sources:
+            source_reference_ids = [source.source_id for source in receipt.sources]
+            if (len(source_reference_ids) != len(set(source_reference_ids))
+                    or set(source_reference_ids) != set(receipt.evidence_ids)):
                 _add_issue(issues, ValidationIssueCode.SOURCE_STATUS_INVALID,
-                           "Receipt sources do not match the canonical registry records.")
+                           "Receipt source references do not completely and uniquely cover its evidence IDs.")
             expected_reason = (alternative.reasons[0] if alternative.reasons else
                                "Selected by deterministic optimization after hard-constraint checks.")
+            expected_limitation = (_FIXTURE_RECEIPT_LIMITATION if alternative.is_fixture
+                                   else _LIVE_RECEIPT_LIMITATION)
             if (receipt.evidence_ids != sorted(set(alternative.evidence_ids))
                     or receipt.assumptions != alternative.assumptions
-                    or receipt.limitations != _receipt_limitations(alternative.is_fixture)
+                    or receipt.limitations != [*_COMMON_RECEIPT_LIMITATIONS, expected_limitation]
                     or receipt.reason != expected_reason):
                 _add_issue(issues, ValidationIssueCode.RESPONSE_SCHEMA_INVALID,
                            "Receipt reasoning, assumptions, limitations, or evidence differ from optimizer output.")
@@ -424,7 +536,7 @@ def _validate_optimizer_context(artifacts: PlanArtifacts, request: OptimizerRequ
         _add_issue(issues, ValidationIssueCode.POLICY_STATUS_INVALID,
                    "Optimizer AQI methodology version does not match its supplied interpretation input.")
     try:
-        expected_config = _load_json(_OPTIMIZER_CONFIG_PATH)
+        expected_config = load_json_object(OPTIMIZER_CONFIG_PATH)
         if result.optimizer_config_version != expected_config.get("config_version"):
             _add_issue(issues, ValidationIssueCode.DATA_QUALITY_INVALID,
                        "Optimizer output uses an unknown or stale scoring configuration version.")
@@ -504,18 +616,20 @@ def validate_and_render(
                 issues=[issue], display_claims=[], receipts=[], fallback_used=True,
             )
     try:
-        source_registry = _load_json(_SOURCE_REGISTRY_PATH)
-        action_library = _load_json(_ACTION_LIBRARY_PATH)
-        policy_registry = _load_json(_POLICY_REGISTRY_PATH)
-        claim_config = _load_json(_CLAIMS_CONFIG_PATH)
-    except (OSError, json.JSONDecodeError, ValueError):
+        source_registry = load_json_object(SOURCE_REGISTRY_PATH)
+        action_library = load_json_object(ACTION_LIBRARY_PATH)
+        policy_registry = load_json_object(POLICY_REGISTRY_PATH)
+        claim_config = load_json_object(CLAIMS_CONFIG_PATH)
+    except (OSError, ValueError):
         source_registry, action_library, policy_registry = {}, {}, {}
         claim_config = {}
         _add_issue(issues, ValidationIssueCode.RESPONSE_SCHEMA_INVALID,
                    "Required versioned evidence/configuration registry is unavailable.")
 
     if artifacts.optimizer_result.status is not OptimizerResultStatus.RANKED:
-        abstention = artifacts.abstention or evaluate_abstention(_abstention_context(request, artifacts.optimizer_result))
+        abstention = artifacts.abstention or evaluate_abstention(
+            build_abstention_context(request, artifacts.optimizer_result),
+        )
         logger.info("Plan abstained (reason_codes=%s)", ",".join(code.value for code in abstention.reason_codes))
         return ValidatedPlanPresentation(
             text=_ABSTENTION_TEXT, validation_status=ClaimValidationStatus.ABSTAINED,
@@ -590,8 +704,6 @@ def validate_and_render(
 
     validated_claims = [claim.model_copy(update={"validation_status": ClaimValidationStatus.VALIDATED})
                         for claim in artifacts.claims]
-    for claim in validated_claims:
-        registry._register_backend_claim(claim, validated=True)
     validated_receipts = [receipt.model_copy(update={"validation_status": ClaimValidationStatus.VALIDATED})
                           for receipt in artifacts.receipts]
     text = draft.text if draft else "The plan passed deterministic checks. See its validated evidence receipt."

@@ -1,6 +1,7 @@
 """Deterministic, constraint-first optimizer for hour-aligned routine swaps."""
 
 import json
+from collections.abc import Iterator
 from datetime import date, datetime, timedelta, timezone
 from json import JSONDecodeError
 from pathlib import Path
@@ -12,12 +13,12 @@ from backend.app.schemas.exposure import (
 )
 from backend.app.schemas.optimizer import (
     OptimizerAlternative, OptimizerRequest, OptimizerResult, OptimizerResultStatus,
-    PlanningData, RejectedOptimizerOption, ScheduleMoveOption, ScoreComponents,
+    PlanningData, PlanningSlot, RejectedOptimizerOption, ScheduleMoveOption, ScoreComponents,
     TransportImpact,
 )
-from backend.app.schemas.policy import PolicyContext
+from backend.app.schemas.policy import PolicyContext, PolicyRule
 from backend.app.schemas.timeline import (
-    ActivityCategory, ActivityInterval, DailyTimeline, EnvironmentType,
+    ActivityCategory, ActivityInterval, DailyTimeline, EnvironmentType, HouseholdProfile,
 )
 from backend.app.services.aqi import METHODOLOGY_SOURCE, METHODOLOGY_VERSION
 from backend.app.services.exposure import compare_daily_exposure
@@ -61,7 +62,7 @@ def _unavailable(request: OptimizerRequest, message: str, config_version: str = 
     )
 
 
-def _timezone(name: str):
+def _timezone(name: str) -> timezone:
     if name == "Asia/Kolkata":
         return timezone(timedelta(hours=5, minutes=30))
     if name == "UTC":
@@ -86,7 +87,7 @@ def _data_gate(request: OptimizerRequest, config: dict[str, Any]) -> str | None:
     return None
 
 
-def _has_outdoor_exertion(profile) -> bool:
+def _has_outdoor_exertion(profile: HouseholdProfile) -> bool:
     return any(
         interval.environment is EnvironmentType.OUTDOOR
         and interval.activity_category is ActivityCategory.EXERCISE_LEISURE
@@ -143,7 +144,7 @@ def _aqi_gate(request: OptimizerRequest) -> str | None:
     return None
 
 
-def _slot_map(data: PlanningData):
+def _slot_map(data: PlanningData) -> dict[int, PlanningSlot]:
     return {slot.start_minute: slot for slot in data.slots}
 
 
@@ -268,7 +269,11 @@ def _action_rejection(option: ScheduleMoveOption, activity: ActivityInterval, ta
     return None
 
 
-def _policy_rejection(timeline: DailyTimeline, request: OptimizerRequest, policy_rules) -> str | None:
+def _policy_rejection(
+    timeline: DailyTimeline,
+    request: OptimizerRequest,
+    policy_rules: list[PolicyRule],
+) -> str | None:
     aqi_result = request.planning_data.national_aqi
     for activity in timeline.intervals:
         outdoor_exertion = (
@@ -310,7 +315,18 @@ def _policy_rejection(timeline: DailyTimeline, request: OptimizerRequest, policy
     return None
 
 
-def _make_candidates(timeline: DailyTimeline, options: list[ScheduleMoveOption], resolution: int):
+def _make_candidates(
+    timeline: DailyTimeline,
+    options: list[ScheduleMoveOption],
+    resolution: int,
+) -> Iterator[
+    tuple[
+        ScheduleMoveOption,
+        ActivityInterval | None,
+        tuple[ActivityInterval, DailyTimeline] | None,
+        str | None,
+    ]
+]:
     by_start = {item.start_minute: item for item in timeline.intervals}
     baseline_ids = {item.interval_id for item in timeline.intervals}
     for option in options:

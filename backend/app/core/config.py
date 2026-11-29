@@ -28,13 +28,16 @@ class Settings(BaseSettings):
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
-    def assemble_cors_origins(cls, v):
+    def assemble_cors_origins(cls, v: object) -> list[str]:
         if isinstance(v, str):
             if v.startswith("[") and v.endswith("]"):
                 try:
-                    return json.loads(v)
-                except Exception:
+                    parsed = json.loads(v)
+                except json.JSONDecodeError:
                     pass
+                else:
+                    if isinstance(parsed, list):
+                        return parsed
             return [i.strip() for i in v.split(",") if i.strip()]
         elif isinstance(v, (list, tuple)):
             return list(v)

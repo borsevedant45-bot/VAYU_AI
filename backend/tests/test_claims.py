@@ -1,5 +1,6 @@
 """Fixture-labelled security contracts for backend numerical claims and receipts."""
 
+import ast
 import json
 from datetime import date, timedelta
 from pathlib import Path
@@ -12,6 +13,7 @@ from backend.app.schemas.claims import (
     AbstentionContext,
     AbstentionReasonCode,
     ClaimValidationStatus,
+    ClaimUnit,
     NumericalClaim,
     PlannerDraft,
 )
@@ -20,14 +22,59 @@ from backend.app.schemas.optimizer import ScheduleMoveOption
 from backend.app.schemas.timeline import EnvironmentType
 from backend.app.schemas.timeline import TimeWindow
 from backend.app.api.v1.claims import get_validated_claim
-from backend.app.services.claims import (
-    ClaimRegistry,
-    evaluate_abstention,
-    issue_plan_artifacts,
-    run_claim_pipeline,
-    validate_and_render,
-)
-from backend.tests.test_optimizer import complete_aqi, optimizer_request
+from backend.app.services.abstention import evaluate_abstention
+from backend.app.services.claim_pipeline import run_claim_pipeline, validate_and_render
+from backend.app.services.claim_registry import ClaimRegistry
+from backend.app.services.claims import issue_plan_artifacts
+from backend.tests.support.optimizer_fixtures import complete_aqi, optimizer_request
+
+
+def test_claim_issuer_and_validator_have_one_way_pipeline_dependencies():
+    services = Path(__file__).resolve().parents[1] / "app" / "services"
+    issuer_path = services / "claims.py"
+    validator_path = services / "claim_validator.py"
+    pipeline_path = services / "claim_pipeline.py"
+
+    def imported_modules(path: Path) -> set[str]:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        modules = {
+            node.module
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ImportFrom) and node.module is not None
+        }
+        modules.update(
+            alias.name
+            for node in ast.walk(tree) if isinstance(node, ast.Import)
+            for alias in node.names
+        )
+        return modules
+
+    issuer_imports = imported_modules(issuer_path)
+    validator_imports = imported_modules(validator_path)
+    pipeline_imports = imported_modules(pipeline_path)
+
+    assert not any(module.endswith("claim_validator") for module in issuer_imports)
+    assert not any(module.endswith("services.claims") for module in validator_imports)
+    assert any(module.endswith("services.claims") for module in pipeline_imports)
+    assert any(module.endswith("claim_validator") for module in pipeline_imports)
+
+
+def test_validator_recomputes_claim_metric_mapping_without_issuer_helper(fixture_plan, monkeypatch):
+    from backend.app.services import claim_validator
+
+    _, _, artifacts = fixture_plan
+
+    def fail_if_issuer_metric_mapper_is_used(_alternative):
+        pytest.fail("Independent validation must not call the issuer metric mapper.")
+
+    monkeypatch.setattr(claim_validator, "_metric_values", fail_if_issuer_metric_mapper_is_used, raising=False)
+    for alternative in artifacts.optimizer_result.alternatives:
+        expected_values = claim_validator._expected_claim_values(alternative)
+        issued_values = {
+            claim.metric: claim.value for claim in artifacts.claims
+            if claim.proposed_id == alternative.candidate_id
+        }
+        assert expected_values == issued_values
 
 
 @pytest.fixture
@@ -52,6 +99,7 @@ def test_claims_are_minted_from_optimizer_output_and_fixture_values_cannot_rende
 
     rendered = validate_and_render(artifacts, request, registry)
     assert rendered.validation_status is ClaimValidationStatus.FIXTURE_ONLY
+    assert rendered.issues == []
     assert rendered.display_claims == []
     assert rendered.fallback_used is True
 
@@ -100,8 +148,58 @@ def test_tampered_value_and_unknown_claim_ids_are_rejected(fixture_plan):
     assert unknown.fallback_used
 
 
+def test_claim_value_is_checked_against_optimizer_result_not_issuer_output(fixture_plan):
+    request, registry, artifacts = fixture_plan
+    alternative = artifacts.optimizer_result.alternatives[0]
+    comparison = alternative.claim_inputs.model_copy(update={
+        "trip_reduction": alternative.claim_inputs.trip_reduction.model_copy(update={
+            "central_percent": alternative.claim_inputs.trip_reduction.central_percent + 1,
+        }),
+    })
+    changed_alternative = alternative.model_copy(update={"claim_inputs": comparison})
+    changed_result = artifacts.optimizer_result.model_copy(update={
+        "alternatives": [changed_alternative, *artifacts.optimizer_result.alternatives[1:]],
+    })
+    changed_artifacts = artifacts.model_copy(update={"optimizer_result": changed_result})
+
+    result = validate_and_render(changed_artifacts, request, registry)
+
+    assert "CLAIM_VALUE_MISMATCH" in {issue.code.value for issue in result.issues}
+    assert result.display_claims == []
+
+
+def test_missing_claim_provenance_is_rejected_by_validator(fixture_plan):
+    request, registry, artifacts = fixture_plan
+    claim = artifacts.claims[0].model_copy(update={"source_ids": []})
+    changed = artifacts.model_copy(update={"claims": [claim, *artifacts.claims[1:]]})
+
+    result = validate_and_render(changed, request, registry)
+
+    assert "RESPONSE_SCHEMA_INVALID" in {issue.code.value for issue in result.issues}
+    assert result.display_claims == []
+
+
+def test_pipeline_returns_fail_closed_presentation_when_validator_raises(monkeypatch):
+    from backend.app.services import claim_pipeline
+
+    monkeypatch.setattr(
+        claim_pipeline,
+        "_validate_and_render",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(RuntimeError("private details")),
+    )
+
+    artifacts, presentation = claim_pipeline.run_claim_pipeline(
+        optimizer_request(), registry=ClaimRegistry(),
+    )
+
+    assert artifacts.optimizer_result.status.value == "ranked"
+    assert presentation.validation_status is ClaimValidationStatus.REJECTED
+    assert presentation.display_claims == []
+    assert "private details" not in presentation.text
+
+
 def test_invalid_units_missing_sources_and_non_backend_claims_fail_schema_or_registry(fixture_plan):
-    _, registry, artifacts = fixture_plan
+    request, registry, artifacts = fixture_plan
     claim = artifacts.claims[0]
     with pytest.raises(ValidationError):
         claim.model_copy(update={"unit": "AQI"}, deep=True).model_validate(
@@ -112,6 +210,11 @@ def test_invalid_units_missing_sources_and_non_backend_claims_fail_schema_or_reg
 
     unknown = claim.model_copy(update={"claim_id": "clm_000000000000000000000000"})
     assert not registry.matches(unknown)
+
+    unsupported_unit = claim.model_copy(update={"unit": ClaimUnit.CONCENTRATION_TIME})
+    changed = artifacts.model_copy(update={"claims": [unsupported_unit, *artifacts.claims[1:]]})
+    result = validate_and_render(changed, request, registry)
+    assert "RESPONSE_SCHEMA_INVALID" in {issue.code.value for issue in result.issues}
 
 
 def test_user_reported_household_evidence_cannot_impersonate_a_registry_source():

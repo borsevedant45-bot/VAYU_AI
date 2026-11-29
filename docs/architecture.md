@@ -5,7 +5,7 @@
 **Architecture Style:** Single-Service Modular Backend + Lightweight React/TS PWA  
 **Document Version:** 1.1.0  
 **Status:** Implemented architecture with Prompt 14 conditional-pass verification; 11D.2 architecture specification complete, validated household planning remains BLOCKED  
-**Last Updated:** 2026-11-27
+**Last Updated:** 2026-11-29
 
 ---
 
@@ -130,100 +130,89 @@ flowchart TD
 
 ## 3. Directory Structure & Module Responsibilities
 
-The codebase follows IDEATION.md's logical structure without introducing empty or unreferenced directories:
+The following is a selected inventory of paths that exist in this repository. Wildcards indicate the listed matching files, and descriptions identify responsibilities rather than separate packages.
 
 ```
 VAYU_AI/
 ├── backend/
 │   ├── app/
-│   │   ├── __init__.py
-│   │   ├── main.py                   # FastAPI app factory, CORS, exception handlers
-│   │   ├── core/
-│   │   │   ├── __init__.py
-│   │   │   ├── config.py             # Pydantic v2 Settings with startup validation
-│   │   │   ├── logging.py            # Sanitized structured logging (no private prompts)
-│   │   │   └── errors.py             # Custom exception hierarchy & safe error responses
-│   │   ├── schemas/
-│   │   │   ├── __init__.py
-│   │   │   ├── common.py             # Enums: ProvenanceLabel, PollutantType, StandardUnit
-│   │   │   ├── health.py             # HealthResponse, ReadinessResponse
-│   │   │   └── timeline.py           # DailyTimeline, ActivityInterval, HouseholdProfile
-│   │   ├── api/
-│   │   │   ├── __init__.py
-│   │   │   ├── router.py             # Central API v1 router
-│   │   │   └── v1/
-│   │   │       ├── __init__.py
-│   │   │       └── health.py         # GET /api/v1/health & /ready
-│   │   ├── services/                 # Domain business logic
-│   │   │   ├── __init__.py
-│   │   │   └── timeline.py           # Schedule normalization & fixed-commitment preservation
-│   │   ├── integrations/             # External air quality & weather provider adapters
-│   │   ├── intelligence/             # Optimizer, claim minting, validator, model gateway
-│   │   └── policies/                 # Deterministic policy & GRAP rule engine
+│   │   ├── api/v1/*.py                # Versioned HTTP route modules
+│   │   ├── core/*.py                  # Settings, logging, errors, and rate limits
+│   │   ├── integrations/*.py          # Provider adapters, cache, and archive
+│   │   ├── schemas/*.py               # Pydantic API and domain contracts
+│   │   ├── services/*.py              # Orchestration, AQI, exposure, policy,
+│   │   │                              # optimizer, claim pipeline, replay, actions
+│   │   ├── main.py                     # FastAPI application factory
+│   │   └── __init__.py
 │   ├── tests/
-│   │   ├── __init__.py
-│   │   ├── conftest.py               # Shared pytest fixtures & async HTTP test client
-│   │   ├── test_health.py            # Smoke tests for health, readiness, and CORS
-│   │   └── test_timeline.py          # 24-hour timeline invariant & normalization tests
-│   └── requirements.txt              # Pinned backend dependencies
+│   │   ├── support/optimizer_fixtures.py # Shared deterministic test builders
+│   │   ├── test_*.py                  # Backend unit and integration suites
+│   │   └── __init__.py
+│   ├── main.py                        # Deployment entry point
+│   ├── requirements.in                # Runtime dependency source ranges
+│   ├── requirements.txt               # Python 3.12 universal pinned/hash lock; Vercel runtime
+│   ├── requirements-dev.in            # Runtime plus test-tool source ranges
+│   └── requirements-dev.txt           # Python 3.12 universal pinned/hash dev lock
 ├── frontend/
-│   ├── src/
-│   │   ├── main.tsx                  # React entry point
-│   │   ├── App.tsx                   # Main layout and system readiness shell
-│   │   ├── index.css                 # Calm environmental intelligence CSS design system
-│   │   ├── types/
-│   │   │   ├── api.ts                # TypeScript types synchronized with backend schemas
-│   │   │   └── timeline.ts           # Timeline, interval & profile TypeScript contracts
-│   │   ├── services/
-│   │   │   └── api.ts                # Typed fetch API client boundary
-│   │   └── components/
-│   │       └── layout/
-│   │           ├── Header.tsx        # Shell navigation and pilot badge
-│   │           └── StatusBadge.tsx   # Non-color-only accessible provenance badge
-│   ├── public/
-│   │   └── favicon.svg               # Lightweight vector brand mark
-│   ├── package.json                  # Frontend dependencies and npm scripts
-│   ├── tsconfig.json                 # Strict TypeScript configuration
-│   ├── tsconfig.node.json            # Node configuration for Vite
-│   └── vite.config.ts                # Vite dev server with proxy to backend port 8000
-├── data/
-│   ├── source_registry.json          # 16 traceable sources
-│   ├── policy_registry.json          # 8 machine-checkable statutory & advisory rules
-│   ├── action_library.json           # 22 curated, source-checked interventions
-│   └── fixtures/
-│       ├── delhi_open_meteo_probe_fixture.json   # 5-point Delhi Open-Meteo probe fixture
-│       └── cpcb_delhi_station_fixture.json       # Authentic CPCB CAAQMS station fixture
-├── docs/
-│   ├── EXECUTION_STATE.md            # Persistent phase-by-phase control plane
-│   ├── DECISION_LOG.md               # Architecture, security, and scientific decisions
-│   ├── OPEN_QUESTIONS.md             # Monitored gaps & safe interim behaviours
-│   ├── REQUIREMENTS_TRACEABILITY.md  # MoSCoW requirement mapping & verification criteria
-│   ├── data-sources.md               # Provider feasibility matrix & resolution findings
-│   └── evidence-methodology.md       # Evidence precedence, indoor scenarios, safety rules
-├── scripts/
-│   ├── probes/                       # Live network probe scripts (Open-Meteo, CPCB, CAQM)
-│   └── tests/
-│       └── test_registries.py        # Automated integrity test suite for data registries
-├── .gitignore                        # Comprehensive artifact and secret exclusion rules
-├── .env.example                      # Documented environment variable template
-├── pyproject.toml                    # Pytest configuration and Python path definition
-├── AGENTS.md                         # Non-negotiable mandatory engineering standards
-├── IDEATION.md                       # Product specification, exposure math, and rubric
-└── VAYU_EXECUTION_MASTER_PROMPTS.md  # Sequential execution master prompts
+│   ├── src/                           # React UI, API client, types, components
+│   ├── public/                        # Static assets and service worker
+│   ├── tests/*.test.mjs               # Node.js built-in test runner suites
+│   ├── package.json
+│   └── package-lock.json
+├── data/                              # Versioned provider, claim, policy,
+│                                      # action, optimizer, and replay resources
+├── docs/                              # Architecture, evidence, decisions, state
+├── scripts/probes/                    # Explicit external-provider probes
+├── scripts/tests/test_registries.py   # Data registry validation
+├── pyproject.toml                     # Pytest configuration only
+├── README.md
+├── AGENTS.md
+├── IDEATION.md
+└── vercel.json
 ```
+
+The repository does not contain `backend/app/intelligence/`, `backend/app/policies/`, `backend/tests/conftest.py`, or root `VAYU_EXECUTION_MASTER_PROMPTS.md`. Optimizer and policy implementation resides under `backend/app/services/`. `backend/requirements.in` and `backend/requirements-dev.in` hold reviewed direct-dependency ranges; their generated Python 3.12 universal lockfiles pin transitive versions and include hashes. Vercel installs only `backend/requirements.txt`; development setup uses `backend/requirements-dev.txt`. Frontend resolved versions are recorded in `frontend/package-lock.json`.
+
+Any future target architecture beyond the modules listed above is **proposed**, not a description of implemented directories or packages.
 
 ---
 
 ## 4. Module Boundaries & Dependency Invariants
 
-To prevent spaghetti code, circular references, and architectural decay, the system enforces a strict unidirectional dependency graph:
+The diagram below is a proposed logical layering, not a set of implemented package or directory names. In the current modular monolith, optimizer, policy, and claim logic live under `backend/app/services/`; provider adapters live under `backend/app/integrations/`.
 
-$$\text{API Routes} \longrightarrow \text{Domain Services} \longrightarrow \text{Intelligence Modules} \longrightarrow \text{Provider Adapters} \longrightarrow \text{Core / Config}$$
+$$\text{API Routes} \longrightarrow \text{Domain Services} \longrightarrow \text{Provider Integrations}$$
+
+Shared schemas and core configuration are dependencies at the service and integration boundaries, not another sequential runtime layer.
 
 - **No Reverse Dependencies:** Low-level integrations or calculation functions never import API routers or web frameworks.
 - **Pure Calculation Functions:** Mathematical formulas ($E_{day} = \sum C_i \times t_i$, trip reduction, Haversine distance) are pure Python functions with zero I/O side effects, enabling 100% offline unit testability.
 - **Pydantic at Boundaries:** All data entering or exiting the backend via HTTP is parsed and validated by Pydantic models. Internal dictionaries or raw JSON are prohibited at API boundaries.
 - **Strict TypeScript:** Frontend code enforces strict compiler flags (`noImplicitAny`, `strict: true`). Unvalidated API payloads are handled exclusively at the `services/api.ts` client boundary.
+
+### Claim pipeline ownership (CQ-01)
+
+Claim artifacts follow a one-way service dependency. `claim_pipeline.py` coordinates deterministic issuance in `claims.py`, then calls the independent checks in `claim_validator.py`; only after validation does it promote claims and receipts in `claim_registry.py` for API lookup.
+
+```text
+claim_pipeline ──► claims (issuer)
+       │                │
+       ├──────────────► claim_validator (independent verifier)
+       │
+       └──────────────► claim_registry ◄──── claims / claim_validator
+                             ▲
+                    API claim lookups
+
+claims ──► claim_resources, abstention
+claim_validator ──► claim_resources, abstention
+```
+
+- `claims.py` creates claim and receipt artifacts from optimizer results. It does not import or call the validator.
+- `claim_validator.py` does not import issuer-private helpers. It independently reconstructs expected metric values, receipt inputs, policy references, and provenance/source checks before returning output.
+- `claim_registry.py` owns deterministic IDs and bounded process-local lookup state. It provides no numerical calculation or validation logic; validated entries can be promoted only when the returned claim matches the exact canonical claim previously issued.
+- `claim_resources.py` provides read-only access to versioned JSON resources. `abstention.py` owns the deterministic abstention context and rules used by issuance, validation, orchestration, and replay.
+- Shared code is limited to neutral resource/configuration access, registry identity/storage, and deterministic abstention. The validator keeps its own verification calculations to preserve the trust boundary.
+- The public plan route remains disconnected from optimizer-backed plan generation. Prompt 11B remains **BLOCKED**; CQ-01 changes only service ownership and orchestration.
 
 ---
 
@@ -243,14 +232,15 @@ In compliance with `AGENTS.md` Section 3 and `IDEATION.md` Section 5:
 
 ### Backend Commands (Python 3.12 via `uv`):
 - **Activate Virtual Environment:** `.venv\Scripts\activate`
-- **Install Dependencies:** `uv pip install -r backend/requirements.txt`
+- **Install Development Dependencies:** `uv pip sync backend/requirements-dev.txt`
+- **Install Runtime Dependencies (deployment):** `python -m pip install -r backend/requirements.txt`
 - **Run Development Server:** `.venv\Scripts\uvicorn backend.app.main:app --reload --host 127.0.0.1 --port 8000`
 - **Run Backend Smoke Tests:** `.venv\Scripts\pytest -v backend/tests/`
 - **Run Evidence Registry Tests:** `python scripts/tests/test_registries.py`
 - **Inspect Versioned API Contracts:** Run the backend and open `http://127.0.0.1:8000/docs`; see [`backend-api.md`](backend-api.md) for routes, limits, safe failure behavior, and current data gates.
 
 ### Frontend Commands (Node.js v24 / `npm`):
-- **Install Dependencies:** `cd frontend && npm install`
+- **Install Dependencies:** `cd frontend && npm ci`
 - **Run Development Server:** `cd frontend && npm run dev` (Runs on `http://127.0.0.1:5173`)
 - **Run TypeScript Type-Check:** `cd frontend && npm run type-check`
 - **Run Frontend Contract/Render Tests:** `cd frontend && npm test`
