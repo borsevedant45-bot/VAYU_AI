@@ -13,7 +13,7 @@ import type {
   ProfileValidationResponse,
 } from '../types/golden_path';
 
-const API_BASE_URL = '/api/v1';
+const API_BASE_URL = import.meta.env?.VITE_API_BASE_URL || '/api/v1';
 const REQUEST_TIMEOUT_MS = 12_000;
 const PROVENANCE = new Set(['Observed', 'Forecast', 'Modelled', 'User-reported', 'Verified']);
 const UNITS = new Set(['µg/m³', 'mg/m³', 'AQI', 'percent', 'µg·h/m³', 'vehicle_km', 'kg_CO2e']);
